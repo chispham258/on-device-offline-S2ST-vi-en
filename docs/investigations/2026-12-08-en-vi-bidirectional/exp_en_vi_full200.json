@@ -1,0 +1,64 @@
+{
+  "runs": {
+    "en_vi_gipformer_int8": {
+      "n_total": 200,
+      "n_ok": 200,
+      "n_empty_asr": 0,
+      "n_empty_mt": 0,
+      "wall_s": 152.042,
+      "wer_norm": 0.1834,
+      "cer_norm": 0.1255,
+      "bleu": 30.48,
+      "chrf": 50.79,
+      "chrfpp": 50.2,
+      "ter": 52.61,
+      "term_accuracy": 0.2609,
+      "critical_error_rate": 0.73913,
+      "comet": 0.7922,
+      "tts_vi_asr_wer": 0.0856,
+      "utmos": 2.0095,
+      "dnsmos_p835": {
+        "sig": 4.0126,
+        "bak": 3.9771,
+        "ovrl": 3.5664,
+        "n": 200
+      },
+      "e2s_p50_ms": 578.0,
+      "e2s_p95_ms": 880.0,
+      "pipeline_rtf_p50": 0.0736,
+      "pipeline_rtf_p95": 0.1018,
+      "streaming_cost_p50": 0.0055
+    },
+    "en_vi_faster_whisper_base": {
+      "n_total": 200,
+      "n_ok": 200,
+      "n_empty_asr": 0,
+      "n_empty_mt": 0,
+      "wall_s": 302.267,
+      "wer_norm": 0.1174,
+      "cer_norm": 0.0639,
+      "bleu": 30.23,
+      "chrf": 51.16,
+      "chrfpp": 50.28,
+      "ter": 50.76,
+      "term_accuracy": 0.8406,
+      "critical_error_rate": 0.15942,
+      "comet": 0.812,
+      "tts_vi_asr_wer": 0.1138,
+      "utmos": 2.0223,
+      "dnsmos_p835": {
+        "sig": 4.0012,
+        "bak": 4.0572,
+        "ovrl": 3.6017,
+        "n": 200
+      },
+      "e2s_p50_ms": 1132.2,
+      "e2s_p95_ms": 1683.7,
+      "pipeline_rtf_p50": 0.1395,
+      "pipeline_rtf_p95": 0.2062,
+      "streaming_cost_p50": 0.0055
+    }
+  },
+  "score_wall_s": 303.5,
+  "score_max_rss_mb": 4528.9
+}

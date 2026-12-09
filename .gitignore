@@ -1,0 +1,34 @@
+.remember/
+.DS_Store
+__MACOSX/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+/outputs/
+/models/
+*.egg-info/
+.superpowers/
+
+# Corpus audio is rebuildable from refs.meta.json (deterministic subset),
+# so the wavs are not tracked. The manifest and sidecar are.
+corpora/*/audio/
+.venv-mt/
+.venv-tts-xtts/
+.venv-tts-f5/
+.venv-tts-piper/
+.venv-tts-prep/
+.venv-chunkformer/
+.venv-sherpa/
+*.whl
+
+# Large run logs and probe caches under docs/ stay on disk, out of git
+docs/**/*.log
+docs/**/__pycache__/
+
+# Local run outputs, submissions and logs: regenerate, do not commit
+/runs/
+/submissions/
+/DMH_OVC/
+/*.log

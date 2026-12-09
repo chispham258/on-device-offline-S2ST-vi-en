@@ -1,0 +1,24 @@
+{
+  "gipformer_offline": {
+    "bleu": 20.24,
+    "chrf": 54.02,
+    "chrfpp": 50.42,
+    "ter": 63.73,
+    "term_accuracy": 0.0,
+    "critical_error_rate": 1.0
+  },
+  "zipformer_stream_s1": {
+    "bleu": 16.8,
+    "chrf": 49.6,
+    "chrfpp": 46.05,
+    "ter": 68.01,
+    "term_accuracy": 0.25,
+    "critical_error_rate": 0.75
+  },
+  "vad_false_trigger_esc50_40": {
+    "rate": 0.075,
+    "triggered": 3,
+    "total_clips": 40,
+    "triggers_per_min": 0.9
+  }
+}

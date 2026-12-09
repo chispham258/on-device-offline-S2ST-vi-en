@@ -1,0 +1,48 @@
+{
+ "files": [
+  {
+   "path": "models/envit5-ct2-float32/config.json",
+   "bytes": 226,
+   "sha256": "99fa08f9ae4fe585ace28258a3420d4d19d59e2b99d3e8dd2bc7dff70aa408cf"
+  },
+  {
+   "path": "models/envit5-ct2-float32/model.bin",
+   "bytes": 1100431436,
+   "sha256": "18b07d143a277910eeccf2b069f84c9f7bc0c06e56346513f2a8671e8e9f8d59"
+  },
+  {
+   "path": "models/envit5-ct2-float32/shared_vocabulary.json",
+   "bytes": 861420,
+   "sha256": "b56d333d8248f1ea3bed8194fb087780f5cc4eb7b187af32221c3caca242102d"
+  },
+  {
+   "path": "models/envit5-ct2-float32/source.json",
+   "bytes": 136,
+   "sha256": "55778095d8ed45a1d266a9ecc4e4de8129f3ffbc89362f0afb7c125e52d406a6"
+  },
+  {
+   "path": "models/envit5-ct2-int8/config.json",
+   "bytes": 226,
+   "sha256": "99fa08f9ae4fe585ace28258a3420d4d19d59e2b99d3e8dd2bc7dff70aa408cf"
+  },
+  {
+   "path": "models/envit5-ct2-int8/model.bin",
+   "bytes": 276586782,
+   "sha256": "aa117dc06b26f018f1ae8a89f99af4f369c0a26a6bac543f575bce0c62bd2f08"
+  },
+  {
+   "path": "models/envit5-ct2-int8/shared_vocabulary.json",
+   "bytes": 861420,
+   "sha256": "b56d333d8248f1ea3bed8194fb087780f5cc4eb7b187af32221c3caca242102d"
+  },
+  {
+   "path": "models/wav2vec2-vi-lm/vi_lm_4grams.bin",
+   "bytes": 1423582823,
+   "sha256": "d76758da6881a2e48110fd34566a756c92cfdfe7a232c6fd79382eb28a755f2c"
+  }
+ ],
+ "hf": {
+  "nguyenvulebinh/wav2vec2-base-vietnamese-250h": "69e9000591623e5a4fc2f502407860bcdc0de0b2",
+  "VietAI/envit5-translation": "840bc88104d5a4277af740eaedb024df8c3093e7"
+ }
+}

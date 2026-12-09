@@ -1,0 +1,12 @@
+.git
+.venv*
+__pycache__/
+*.pyc
+runs/
+models/
+corpora/
+outputs/
+*.whl
+.pytest_cache/
+.ruff_cache/
+DMH_OVC/

@@ -1,0 +1,42 @@
+{
+  "runs": {
+    "gipformer_offline": {
+      "n": 22,
+      "bleu": 20.24,
+      "chrf": 54.02,
+      "chrfpp": 50.42,
+      "ter": 63.73,
+      "term_accuracy": 0.0,
+      "critical_error_rate": 1.0,
+      "comet": 0.7838,
+      "tts_asr_wer": 0.1005,
+      "utmos": 4.3059,
+      "dnsmos_p835": {
+        "sig": 4.1468,
+        "bak": 4.4401,
+        "ovrl": 3.9428,
+        "n": 22
+      }
+    },
+    "zipformer_streaming": {
+      "n": 22,
+      "bleu": 18.29,
+      "chrf": 50.84,
+      "chrfpp": 47.14,
+      "ter": 69.52,
+      "term_accuracy": 0.25,
+      "critical_error_rate": 0.75,
+      "comet": 0.7331,
+      "tts_asr_wer": 0.095,
+      "utmos": 4.3269,
+      "dnsmos_p835": {
+        "sig": 4.0416,
+        "bak": 4.3622,
+        "ovrl": 3.8273,
+        "n": 22
+      }
+    }
+  },
+  "wall_s": 103.0,
+  "max_rss_mb": 4517.3
+}
