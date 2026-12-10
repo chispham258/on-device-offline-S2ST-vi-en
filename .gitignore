@@ -32,3 +32,5 @@ docs/**/__pycache__/
 /submissions/
 /DMH_OVC/
 /*.log
+
+node_modules/

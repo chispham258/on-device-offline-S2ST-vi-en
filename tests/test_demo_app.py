@@ -6,11 +6,13 @@ import numpy as np
 import pytest
 
 from scripts.demo_app import (
+    DIRECTIONS,
     NOISE_PRESETS,
     generate_noise,
     mix_audio_with_noise,
     preview_mixed_audio,
     resample_linear,
+    resolve_direction,
     to_mono_float32,
 )
 
@@ -71,3 +73,22 @@ def test_preview_mixed_audio_returns_int16_16k() -> None:
     assert out_sr == 16000
     assert out_pcm.dtype == np.int16
     assert len(out_pcm) == 4000
+
+
+def test_resolve_direction_manual_and_auto_lid() -> None:
+    class _FakeLID:
+        def __init__(self, lang: str) -> None:
+            self.lang = lang
+
+        def detect(self, pcm: np.ndarray, sample_rate: int = 16000):
+            vi_p = 0.9 if self.lang == "vi" else 0.1
+            en_p = 0.9 if self.lang == "en" else 0.1
+            return self.lang, {"vi": vi_p, "en": en_p}
+
+    pcm = np.zeros(1600, dtype=np.float32)
+    assert resolve_direction(DIRECTIONS[1], pcm) == ("vi", "en", "manual")
+    assert resolve_direction(DIRECTIONS[2], pcm) == ("en", "vi", "manual")
+
+    src, tgt, note = resolve_direction(DIRECTIONS[0], pcm, lid=_FakeLID("en"))
+    assert (src, tgt) == ("en", "vi")
+    assert "LID en" in note

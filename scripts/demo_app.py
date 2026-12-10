@@ -37,6 +37,14 @@ MODES: dict[str, str] = {
     "Streaming — Zipformer 30M + LA-2": "configs/full_vi_en_zipformer_streaming.yaml",
 }
 
+DIRECTIONS: tuple[str, ...] = (
+    "Auto (LID vi ↔ en)",
+    "Vietnamese → English (vi → en)",
+    "English → Vietnamese (en → vi)",
+)
+
+EN_VI_CONFIG = "configs/full_en_vi_faster_whisper.yaml"
+
 NOISE_PRESETS: tuple[str, ...] = (
     "Clean (No Noise)",
     "Fan Noise (Tiếng quạt)",
@@ -136,13 +144,23 @@ def to_mono_float32(pcm: np.ndarray) -> np.ndarray:
 def resample_linear(
     pcm: np.ndarray, orig_sr: int, target_sr: int = TARGET_SR
 ) -> np.ndarray:
-    """Resample 1D float32 audio to target_sr using linear interpolation."""
+    """Resample 1D float32 audio to target_sr (polyphase anti-aliasing if available)."""
     if orig_sr == target_sr or pcm.size == 0:
         return pcm.astype(np.float32, copy=False)
-    new_len = max(1, int(round(len(pcm) * target_sr / orig_sr)))
-    x_old = np.linspace(0.0, 1.0, len(pcm), endpoint=False)
-    x_new = np.linspace(0.0, 1.0, new_len, endpoint=False)
-    return np.interp(x_new, x_old, pcm).astype(np.float32)
+    try:
+        from math import gcd
+
+        from scipy.signal import resample_poly
+
+        g = gcd(int(orig_sr), int(target_sr))
+        up = int(target_sr) // g
+        down = int(orig_sr) // g
+        return resample_poly(pcm, up, down).astype(np.float32)
+    except ImportError:
+        new_len = max(1, int(round(len(pcm) * target_sr / orig_sr)))
+        x_old = np.linspace(0.0, 1.0, len(pcm), endpoint=False)
+        x_new = np.linspace(0.0, 1.0, new_len, endpoint=False)
+        return np.interp(x_new, x_old, pcm).astype(np.float32)
 
 
 def _colored_noise(rng: np.random.Generator, n: int, alpha: float) -> np.ndarray:
@@ -296,12 +314,37 @@ def preview_mixed_audio(
 def _discover_samples(root: Path = ROOT) -> dict[str, Path]:
     """Find tracked/local sample WAVs for one-click testing."""
     samples: dict[str, Path] = {}
-    for corpus_dir in ("fleurs_vi_en_200/audio", "mini_vi_en/audio"):
+    for corpus_dir in (
+        "fleurs_vi_en_200/audio",
+        "fleurs_en_vi_200/audio",
+        "mini_vi_en/audio",
+    ):
         d = root / "corpora" / corpus_dir
         if d.is_dir():
-            for wav in sorted(d.glob("*.wav"))[:5]:
+            for wav in sorted(d.glob("*.wav"))[:4]:
                 samples[f"{corpus_dir.split('/')[0]} / {wav.name}"] = wav
     return samples
+
+
+def resolve_direction(
+    direction_label: str,
+    pcm_16k: np.ndarray,
+    lid: Any | None = None,
+) -> tuple[str, str, str]:
+    """Resolve `(src_lang, tgt_lang, lid_note)` from UI selection or WhisperLID."""
+    if direction_label == "Vietnamese → English (vi → en)":
+        return "vi", "en", "manual"
+    if direction_label == "English → Vietnamese (en → vi)":
+        return "en", "vi", "manual"
+
+    if lid is None:
+        from onevoice.components.whisper_lid import WhisperLID
+
+        lid = WhisperLID(model_size="tiny", compute_type="int8", cpu_threads=4)
+    src_lang, scores = lid.detect(pcm_16k, sample_rate=TARGET_SR)
+    tgt_lang = "en" if src_lang == "vi" else "vi"
+    prob = scores.get(src_lang, 0.0)
+    return src_lang, tgt_lang, f"LID {src_lang} ({prob:.0%})"
 
 
 class PipelineRunner:
@@ -309,7 +352,8 @@ class PipelineRunner:
 
     def __init__(self, root: Path = ROOT) -> None:
         self.root = root
-        self._cache: dict[str, tuple[Any, dict[str, Any]]] = {}
+        self._cache: dict[tuple[str, str], tuple[Any, dict[str, Any]]] = {}
+        self._lid: Any | None = None
         self._lock = threading.Lock()
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(
@@ -317,9 +361,22 @@ class PipelineRunner:
         )
         self._thread.start()
 
-    def _get_pipeline(self, mode_label: str) -> tuple[Any, dict[str, Any]]:
-        if mode_label not in self._cache:
+    def _get_lid(self) -> Any:
+        if self._lid is None:
+            from onevoice.components.whisper_lid import WhisperLID
+
+            self._lid = WhisperLID(
+                model_size="tiny", compute_type="int8", cpu_threads=4, window_s=2.0
+            )
+        return self._lid
+
+    def _get_pipeline(
+        self, mode_label: str, src_lang: str
+    ) -> tuple[Any, dict[str, Any]]:
+        key = (mode_label, src_lang)
+        if key not in self._cache:
             bridge_sherpa(self.root)
+            import onevoice.components.faster_whisper_asr  # noqa: F401
             import onevoice.components.gipformer_asr  # noqa: F401
             import onevoice.components.language_router_tts  # noqa: F401
             import onevoice.components.piper_tts  # noqa: F401
@@ -328,16 +385,17 @@ class PipelineRunner:
             from onevoice.async_pipeline import build_async_components
             from onevoice.config import load_config
 
-            cfg_rel = MODES[mode_label]
+            cfg_rel = EN_VI_CONFIG if src_lang == "en" else MODES[mode_label]
             cfg = load_config(self.root / cfg_rel)
             vad, components, _ = build_async_components(cfg)
-            self._cache[mode_label] = (vad, components)
-        return self._cache[mode_label]
+            self._cache[key] = (vad, components)
+        return self._cache[key]
 
     def run(
         self,
         audio_input: tuple[int, np.ndarray] | str | None,
         mode_label: str,
+        direction_label: str,
         noise_preset: str,
         snr_label: str,
     ) -> tuple[tuple[int, np.ndarray] | None, str, str | None, str, str]:
@@ -366,20 +424,27 @@ class PipelineRunner:
         src_wav = work_dir / "src_mixed.wav"
         write_wav(src_wav, mixed_16k, TARGET_SR)
 
-        utt_id = uuid.uuid4().hex[:8]
-        ref = RefRecord(
-            utt_id=utt_id,
-            audio_path="src_mixed.wav",
-            src_lang="vi",
-            tgt_lang="en",
-            src_text="",
-            ref_text="",
-            speech_start_s=0.0,
-            speech_end_s=len(mixed_16k) / float(TARGET_SR),
-        )
-
         with self._lock:
-            vad, components = self._get_pipeline(mode_label)
+            lid = (
+                self._get_lid()
+                if direction_label == DIRECTIONS[0]
+                else None
+            )
+            src_lang, tgt_lang, lid_note = resolve_direction(
+                direction_label, mixed_16k, lid=lid
+            )
+            utt_id = uuid.uuid4().hex[:8]
+            ref = RefRecord(
+                utt_id=utt_id,
+                audio_path="src_mixed.wav",
+                src_lang=src_lang,
+                tgt_lang=tgt_lang,
+                src_text="",
+                ref_text="",
+                speech_start_s=0.0,
+                speech_end_s=len(mixed_16k) / float(TARGET_SR),
+            )
+            vad, components = self._get_pipeline(mode_label, src_lang)
             trace = TimingTrace(SystemClock())
             trace.stamp("stream_start")
             future = asyncio.run_coroutine_threadsafe(
@@ -399,7 +464,8 @@ class PipelineRunner:
         rtf_str = f"{rtf:.3f}" if isinstance(rtf, (int, float)) else "n/a"
         effective_snr = "Clean" if snr_db is None else f"{snr_db:g} dB"
         stats = (
-            f"{mode_label}  |  Noise: {noise_preset} ({effective_snr})  |  "
+            f"{src_lang}→{tgt_lang} ({lid_note})  |  "
+            f"Noise: {noise_preset} ({effective_snr})  |  "
             f"Duration: {record.audio_duration_s:.2f}s  |  "
             f"Latency: {e2s_str}  |  RTF: {rtf_str}"
         )
@@ -424,16 +490,21 @@ def build_demo(runner: PipelineRunner | None = None):
         gr.HTML(
             '<div class="ov-header">'
             "<h1>OneVoice</h1>"
-            "<p>Offline Vietnamese to English speech translation with "
-            "noise stress-testing</p>"
+            "<p>Offline bidirectional Vietnamese ↔ English speech translation "
+            "with Auto-LID &amp; noise stress-testing</p>"
             "</div>"
         )
 
         with gr.Row():
+            dir_dd = gr.Dropdown(
+                choices=list(DIRECTIONS),
+                value=DIRECTIONS[0],
+                label="Direction",
+            )
             mode_dd = gr.Dropdown(
                 choices=list(MODES.keys()),
                 value=list(MODES.keys())[0],
-                label="Mode",
+                label="vi → en Mode",
             )
             noise_dd = gr.Dropdown(
                 choices=list(NOISE_PRESETS),
@@ -448,7 +519,7 @@ def build_demo(runner: PipelineRunner | None = None):
 
         with gr.Row(equal_height=True):
             with gr.Column(elem_classes=["ov-card"]):
-                gr.Markdown("**Vietnamese (Source)**")
+                gr.Markdown("**Source Speech**")
                 src_input = gr.Audio(
                     sources=["microphone", "upload"],
                     type="numpy",
@@ -478,7 +549,7 @@ def build_demo(runner: PipelineRunner | None = None):
                 )
 
             with gr.Column(elem_classes=["ov-card"]):
-                gr.Markdown("**English (Target)**")
+                gr.Markdown("**Translated Target**")
                 tgt_audio = gr.Audio(
                     label="Translated Speech (TTS)", interactive=False
                 )
@@ -506,7 +577,7 @@ def build_demo(runner: PipelineRunner | None = None):
 
         run_btn.click(
             fn=runner.run,
-            inputs=[src_input, mode_dd, noise_dd, snr_dd],
+            inputs=[src_input, mode_dd, dir_dd, noise_dd, snr_dd],
             outputs=[src_mixed_audio, asr_box, tgt_audio, mt_box, stats_box],
         )
 

@@ -14,11 +14,11 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 WORKDIR /app
 
-# Install project dependencies + demo runtime (sherpa-onnx, gradio, mt, piper, vad)
+# Install project dependencies + demo runtime (sherpa-onnx, faster-whisper, gradio, mt, piper, vad)
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 RUN uv pip install --system \
-    -e ".[mt,tts-piper,vad]" \
+    -e ".[asr-faster-whisper,mt,tts-piper,vad]" \
     "sherpa-onnx>=1.10" \
     "gradio>=5.0" \
     "soundfile>=0.12"
