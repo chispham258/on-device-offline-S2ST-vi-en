@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowLeftRight,
-  Mic,
-  MicOff,
-  RotateCcw,
-  Volume2,
-} from "lucide-react";
+import { Mic, MicOff, RotateCcw, Volume2 } from "lucide-react";
 import { NumberRoll } from "./NumberRoll";
 
 type VoiceMode = "offline" | "streaming";
+type DirectionMode = "auto" | "vi-en" | "en-vi";
 type Lang = "vi" | "en";
 type OrbState =
   | "connecting"
@@ -46,10 +41,21 @@ function downsampleTo16k(input: Float32Array, inputSr: number): Float32Array {
   return out;
 }
 
+function create16kAudioContext(): AudioContext {
+  try {
+    return new AudioContext({ sampleRate: TARGET_SR });
+  } catch {
+    return new AudioContext();
+  }
+}
+
 export function VoiceOrbView() {
   const [mode, setMode] = useState<VoiceMode>("offline");
-  const [srcLang, setSrcLang] = useState<Lang>("vi");
-  const [tgtLang, setTgtLang] = useState<Lang>("en");
+  const [direction, setDirection] = useState<DirectionMode>("auto");
+  const [detectedPair, setDetectedPair] = useState<{
+    src: Lang;
+    tgt: Lang;
+  } | null>(null);
   const [orbState, setOrbState] = useState<OrbState>("connecting");
   const [muted, setMuted] = useState<boolean>(false);
   const [level, setLevel] = useState<number>(0);
@@ -69,6 +75,19 @@ export function VoiceOrbView() {
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
 
   mutedRef.current = muted;
+
+  const activeSrc: Lang =
+    direction === "en-vi"
+      ? "en"
+      : direction === "vi-en"
+        ? "vi"
+        : (detectedPair?.src ?? "vi");
+  const activeTgt: Lang =
+    direction === "en-vi"
+      ? "vi"
+      : direction === "vi-en"
+        ? "en"
+        : (detectedPair?.tgt ?? "en");
 
   const playWavB64 = useCallback((wavB64: string) => {
     if (currentAudioRef.current) {
@@ -112,10 +131,11 @@ export function VoiceOrbView() {
   const startSession = useCallback(async () => {
     stopAudioCapture();
     setErrorMsg(null);
+    setDetectedPair(null);
     setOrbState("connecting");
 
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${proto}//${window.location.host}/ws/s2st?mode=${mode}&src_lang=${srcLang}&tgt_lang=${tgtLang}`;
+    const wsUrl = `${proto}//${window.location.host}/ws/s2st?mode=${mode}&direction=${direction}`;
     const ws = new WebSocket(wsUrl);
     ws.binaryType = "arraybuffer";
     wsRef.current = ws;
@@ -131,9 +151,12 @@ export function VoiceOrbView() {
           setOrbState("speaking");
           setAsrText("");
           setMtText("");
+          if (direction === "auto") setDetectedPair(null);
         } else if (msg.state === "speech_end") {
           setOrbState("processing");
         }
+      } else if (msg.type === "lid") {
+        setDetectedPair({ src: msg.src_lang, tgt: msg.tgt_lang });
       } else if (msg.type === "asr_partial") {
         setAsrText(msg.text);
       } else if (msg.type === "asr_final") {
@@ -171,7 +194,7 @@ export function VoiceOrbView() {
       });
       streamRef.current = stream;
 
-      const ctx = new AudioContext();
+      const ctx = create16kAudioContext();
       audioCtxRef.current = ctx;
       if (ctx.state === "suspended") {
         await ctx.resume();
@@ -187,7 +210,7 @@ export function VoiceOrbView() {
       analyser.connect(processor);
       processor.connect(ctx.destination);
 
-      let pcmAcc: number[] = [];
+      const pcmAcc: number[] = [];
       processor.onaudioprocess = (e) => {
         if (
           mutedRef.current ||
@@ -234,7 +257,7 @@ export function VoiceOrbView() {
       );
       setOrbState("error");
     }
-  }, [mode, srcLang, tgtLang, playWavB64, stopAudioCapture]);
+  }, [mode, direction, playWavB64, stopAudioCapture]);
 
   useEffect(() => {
     void startSession();
@@ -250,13 +273,6 @@ export function VoiceOrbView() {
     setOrbState(next ? "muted" : "listening");
   };
 
-  const handleSwap = () => {
-    setSrcLang(tgtLang);
-    setTgtLang(srcLang);
-    setAsrText("");
-    setMtText("");
-  };
-
   const handleManualFlush = () => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "flush" }));
@@ -268,8 +284,11 @@ export function VoiceOrbView() {
 
   const statusText: Record<OrbState, string> = {
     connecting: "Connecting pipeline…",
-    loading: `Loading ${mode === "offline" ? "Gipformer + EnViT5" : "Zipformer + LA-2"}…`,
-    listening: "Listening — speak naturally",
+    loading: `Loading ${mode === "offline" ? "Gipformer / Whisper + EnViT5" : "Zipformer + LA-2"}…`,
+    listening:
+      direction === "auto"
+        ? "Listening (Auto-LID vi ↔ en) — speak naturally"
+        : `Listening (${direction.toUpperCase()}) — speak naturally`,
     speaking: "Hearing speech…",
     processing: "Translating & synthesizing…",
     playing: "Speaking translation…",
@@ -312,22 +331,28 @@ export function VoiceOrbView() {
           </button>
         </div>
 
-        {/* Language Swap */}
-        <div className="flex items-center gap-2 text-xs font-medium text-zinc-200">
-          <span className="rounded-md bg-white/5 px-2.5 py-1 uppercase">
-            {srcLang}
-          </span>
-          <button
-            type="button"
-            onClick={handleSwap}
-            title="Swap direction"
-            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5" />
-          </button>
-          <span className="rounded-md bg-white/5 px-2.5 py-1 uppercase">
-            {tgtLang}
-          </span>
+        {/* Direction + Auto-LID */}
+        <div className="inline-flex rounded-xl bg-black/40 p-1">
+          {(
+            [
+              ["auto", "Auto (LID)"],
+              ["vi-en", "VI → EN"],
+              ["en-vi", "EN → VI"],
+            ] as const
+          ).map(([val, label]) => (
+            <button
+              key={val}
+              type="button"
+              onClick={() => setDirection(val)}
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
+                direction === val
+                  ? "bg-teal-500/25 text-teal-200"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <button
@@ -343,7 +368,6 @@ export function VoiceOrbView() {
 
       {/* Center Siri-Style Mic Orb */}
       <div className="relative my-4 flex h-56 w-56 items-center justify-center">
-        {/* Outer reactive aura */}
         <div
           style={{
             transform: `scale(${ringScale})`,
@@ -351,16 +375,15 @@ export function VoiceOrbView() {
           }}
           className={`pointer-events-none absolute h-40 w-40 rounded-full bg-gradient-to-tr ${accentGradient} blur-2xl transition-transform duration-75`}
         />
-        {/* Secondary pulse ring */}
         <div
           style={{
             transform: `scale(${1 + level * 0.48})`,
-            opacity: orbState === "speaking" || orbState === "playing" ? 0.55 : 0.15,
+            opacity:
+              orbState === "speaking" || orbState === "playing" ? 0.55 : 0.15,
           }}
           className="pointer-events-none absolute h-36 w-36 rounded-full border border-teal-300/40 transition-transform duration-75"
         />
 
-        {/* Core interactive orb */}
         <button
           type="button"
           onClick={() => void toggleMute()}
@@ -382,7 +405,6 @@ export function VoiceOrbView() {
               <Mic className="h-7 w-7 text-white" />
             )}
 
-            {/* Mini Siri equalizer bars */}
             <div className="mt-2 flex h-4 items-center gap-1">
               {[0.55, 0.9, 1.0, 0.85, 0.5].map((mult, idx) => {
                 const h = muted
@@ -401,11 +423,16 @@ export function VoiceOrbView() {
         </button>
       </div>
 
-      {/* Status + Manual Flush */}
-      <div className="mb-6 flex items-center gap-3">
+      {/* Status + Detected LID badge + Manual Flush */}
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-2.5">
         <span className="text-xs font-medium tracking-wide text-zinc-400">
           {statusText[orbState]}
         </span>
+        {detectedPair && (
+          <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-medium text-teal-300 uppercase">
+            LID: {detectedPair.src} → {detectedPair.tgt}
+          </span>
+        )}
         {orbState === "speaking" && (
           <button
             type="button"
@@ -421,7 +448,7 @@ export function VoiceOrbView() {
       <div className="w-full max-w-2xl space-y-3">
         <div className="min-h-[76px] rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4">
           <div className="mb-1 text-[11px] font-medium tracking-wider text-zinc-500 uppercase">
-            Recognized ({srcLang})
+            Recognized ({activeSrc})
           </div>
           <p className="text-base leading-relaxed text-zinc-100">
             {asrText || (
@@ -437,7 +464,7 @@ export function VoiceOrbView() {
         <div className="min-h-[88px] rounded-2xl border border-teal-500/25 bg-teal-950/20 px-5 py-4">
           <div className="mb-1 flex items-center justify-between">
             <span className="text-[11px] font-medium tracking-wider text-teal-400/80 uppercase">
-              Translation ({tgtLang})
+              Translation ({activeTgt})
             </span>
             {lastWav && (
               <button

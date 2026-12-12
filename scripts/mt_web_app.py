@@ -255,24 +255,25 @@ def create_app(
     async def ws_s2st(
         websocket: WebSocket,
         mode: str = "offline",
-        src_lang: str = "vi",
-        tgt_lang: str = "en",
+        direction: str = "auto",
     ) -> None:
         await websocket.accept()
         try:
             await websocket.send_json(
-                {"type": "status", "state": "loading", "mode": mode}
+                {
+                    "type": "status",
+                    "state": "loading",
+                    "mode": mode,
+                    "direction": direction,
+                }
             )
-            bundle = await asyncio.to_thread(
-                s2st_pool.get_components, mode, src_lang, tgt_lang
-            )
-            session = S2STSession(bundle)
+            await asyncio.to_thread(s2st_pool.warm, mode, direction)
+            session = S2STSession(s2st_pool, mode=mode, direction_mode=direction)
             await websocket.send_json(
                 {
                     "type": "ready",
                     "mode": mode,
-                    "src_lang": src_lang,
-                    "tgt_lang": tgt_lang,
+                    "direction": direction,
                 }
             )
 

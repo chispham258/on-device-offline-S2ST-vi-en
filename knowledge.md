@@ -7,7 +7,7 @@
 - Tác vụ hiện tại: tìm hiểu codebase, đánh giá 4 công cụ UI (`astrynx`/Astryx, `hallmark`, `21st dev mcp`, `hairline`), lên kế hoạch viết web demo cho module MT.
 
 ## Trạng thái hiện tại
-- 2026-12-10: Hoàn thành Web Demo **Voice Orb** (auto-active mic kiểu Siri, 2 mode Offline Gipformer / Streaming Zipformer + LA-2, tự phát TTS + metrics `e2s_ms` / `RTF`) + tab `Text MT`. `vite build` pass, `pytest` 6/6 pass, `ruff` pass.
+- 2026-12-10: Đã cài `faster-whisper`, cập nhật `Dockerfile` (multi-stage + `asr-faster-whisper` + `mt_web_app.py` mặc định), nối `WhisperLID` (`Auto-LID vi ↔ en`) + `en → vi` (`faster-whisper base.en`) + thu âm 16 kHz vào **Voice Orb**. `pytest` 10/10 pass, `ruff` pass, `vite build` pass.
 
 ## Quyết định quan trọng
 | Ngày | Quyết định | Lý do |
@@ -16,13 +16,22 @@
 | 2026-12-09 | Deploy chung trong `Dockerfile` + web demo làm mặc định | User yêu cầu |
 | 2026-12-09 | Stack: Vite + React + Tailwind + Hairline + FastAPI | Build static nhẹ, 1 container duy nhất |
 | 2026-12-10 | Main screen = Voice Orb (WebSocket `/ws/s2st` + Web Audio API 16kHz) | Gradio mic không nhận; user cần Siri-like auto-active mic + 2 mode |
+| 2026-12-10 | Nối `WhisperLID` + `full_en_vi_faster_whisper.yaml` vào Voice Orb | Hỗ trợ 2 chiều `vi ↔ en` tự động trên web demo |
 
 ## Việc tiếp theo
-- [ ] Chạy local và test mic thật trên trình duyệt tại `http://localhost:7860`
+- [ ] Chạy local và test mic thật trên trình duyệt tại `http://localhost:7860` (cả `VI → EN` và `EN → VI` với `Auto (LID)`)
 
 ## Lịch sử phiên
+### 2026-12-11
+- Cài bộ 66 skills từ `wondelai/skills` (`npx skills add wondelai/skills --all --global` → `~/.agents/skills/`).
+- Tạo [docs/SKILLS_GUIDE.md](docs/SKILLS_GUIDE.md) tổng hợp các skill đang có trên máy và tình huống nên gọi.
+
 ### 2026-12-10
-- Sửa bug `"no vad component named 'silero'"` trong `src/onevoice/web_s2st.py`: thêm `_register_components()` để import `gipformer_asr`, `language_router_tts`, `piper_tts`, `silero_vad`, `t5_mt` trước khi gọi `build(...)`. Thêm test registry (`pytest` 7/7 pass, `ruff` pass) và smoke test load `S2STPool.get_components('offline', 'vi', 'en')` thành công.
+- Cài `faster-whisper==1.2.1` + `resampy==0.4.3` vào `.venv`; cập nhật `Dockerfile` (multi-stage, cài `asr-faster-whisper`, mặc định `mt_web_app.py`).
+- Nối `WhisperLID` (`tiny` int8, 2.0s) và `configs/full_en_vi_faster_whisper.yaml` vào `src/onevoice/web_s2st.py` và `/ws/s2st?mode=...&direction=auto|vi-en|en-vi`.
+- Cập nhật `web/src/components/VoiceOrbView.tsx` (chọn `Auto (LID)` / `VI → EN` / `EN → VI`, badge `LID: vi → en`, `AudioContext({ sampleRate: 16000 })`).
+- Chạy `npm run build` pass, `pytest tests/test_mt_web_app.py tests/components/test_whisper_lid.py` (10/10 pass), `ruff check` pass.
+- Sửa bug `"no vad component named 'silero'"` trong `src/onevoice/web_s2st.py`: thêm `_register_components()`.
 - Thêm `src/onevoice/web_s2st.py` (`S2STPool`, `S2STSession` hỗ trợ `offline` Gipformer và `streaming` Zipformer + LA-2; sửa lỗi `tev.pcm` cho `TtsEvent`) và WebSocket `/ws/s2st` vào `scripts/mt_web_app.py`.
 - Tạo `web/src/components/VoiceOrbView.tsx` (auto-active mic, Siri-style RMS bounce + equalizer, live transcript dưới mic, auto-play TTS WAV, metrics `e2s_ms`, `RTF`, `ASR/MT/TTS ms`).
 - Cập nhật `web/src/App.tsx` (Dark Studio `#090B0E`, tab `Voice Orb` mặc định + `Text MT`), `web/vite.config.ts` (proxy `/ws`), `tests/test_mt_web_app.py` (6/6 pass).

@@ -64,13 +64,13 @@ def test_ws_s2st_dummy_flow(tmp_path: Path) -> None:
     app = create_app(models_dir=tmp_path)
     client = TestClient(app)
 
-    with client.websocket_connect("/ws/s2st?mode=dummy&src_lang=vi&tgt_lang=en") as ws:
+    with client.websocket_connect("/ws/s2st?mode=dummy&direction=auto") as ws:
         msg1 = ws.receive_json()
         assert msg1["type"] == "status"
         msg2 = ws.receive_json()
         assert msg2["type"] == "ready"
 
-        # Send loud chunk -> speech_start, then silent chunks -> speech_end
+        # Send loud chunk -> speech_start, then flush -> lid/asr/mt/tts/metrics
         loud = np.full(512, 0.25, dtype=np.float32)
         ws.send_bytes(loud.tobytes())
         ev_start = ws.receive_json()
@@ -86,6 +86,7 @@ def test_ws_s2st_dummy_flow(tmp_path: Path) -> None:
                 assert "e2s_ms" in ev
                 assert "rtf" in ev
                 break
+        assert "lid" in seen_types
         assert "asr_final" in seen_types
         assert "mt_final" in seen_types
         assert "tts_audio" in seen_types
@@ -98,6 +99,7 @@ def test_register_components_populates_registry() -> None:
     _register_components()
     assert "silero" in registered_names("vad")
     assert "gipformer" in registered_names("asr")
+    assert "faster_whisper" in registered_names("asr")
     assert "envit5" in registered_names("mt")
     assert "language_router" in registered_names("tts")
 
