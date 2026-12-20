@@ -10,6 +10,10 @@
   <text x="362" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">BLEU vs Disk Size (GB)</text>
 
   <!-- Plot area: x=84 (0 GB) to x=644 (4.5 GB) => 124.4px/GB; y=274 (0 BLEU) to y=104 (24 BLEU) => 7.08px/BLEU -->
+  <!-- Edge CPU Sweet Spot -->
+  <rect x="94" y="96" width="124" height="74" rx="8" fill="#CCFBF1" fill-opacity="0.55" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="156" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#0F766E">Edge CPU Sweet Spot</text>
+
   <line x1="84" y1="274" x2="644" y2="274" stroke="#CBD5E1"/>
   <line x1="84" y1="104" x2="84" y2="274" stroke="#CBD5E1"/>
   <line x1="84" y1="203" x2="644" y2="203" stroke="#E2E8F0" stroke-dasharray="3,3"/>
@@ -27,11 +31,11 @@
 
   <!-- OneVoice Streaming: 0.38 GB (131), BLEU 17.7 (149) -->
   <circle cx="131" cy="149" r="7" fill="#2563EB"/>
-  <text x="144" y="153" font-size="11" font-weight="700" fill="#2563EB">OneVoice Streaming (0.38 GB · 17.7)</text>
+  <text x="144" y="155" font-size="11" font-weight="700" fill="#2563EB">OneVoice Streaming (0.38 GB · 17.7)</text>
 
   <!-- OneVoice Offline: 0.58 GB (156), BLEU 20.1 (132) -->
   <circle cx="156" cy="132" r="8" fill="#0F766E"/>
-  <text x="170" y="128" font-size="11" font-weight="700" fill="#0F766E">OneVoice Offline (0.58 GB · 20.1 · RTF 0.11)</text>
+  <text x="170" y="135" font-size="11" font-weight="700" fill="#0F766E">OneVoice Offline (0.58 GB · 20.1 · RTF 0.11)</text>
 
   <!-- Whisper-base + M2M100: 1.9 GB (320), BLEU 3.6 (249) -->
   <circle cx="320" cy="249" r="6" fill="#64748B"/>

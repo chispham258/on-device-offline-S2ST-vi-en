@@ -4,7 +4,7 @@
 
 **100% Offline** · **Pi 5 CPU `RTF 0.258`** · **Streaming `−3.38 s` before speech end** · **Bidirectional `vi ↔ en` Auto-LID**
 
-**OneVoice** is an offline, CPU-first **Speech-to-Speech Translation (S2ST)** system for **Vietnamese ↔ English**, built for edge hardware (**Raspberry Pi 5 16 GB**, **Apple M1**, **NVIDIA Jetson Orin**). It runs in **Offline Mode** (highest accuracy) or **Streaming Mode** (speaks before the speaker finishes).
+**OneVoice** is an offline, CPU-first **Speech-to-Speech Translation (S2ST)** system for **Vietnamese ↔ English**, built for edge hardware (**Raspberry Pi 5 4 GB**, **Apple M1**, **NVIDIA Jetson Orin**). It runs in **Offline Mode** (highest accuracy) or **Streaming Mode** (speaks before the speaker finishes).
 
 ---
 
@@ -22,9 +22,9 @@
 
 All benchmarks were run **100% offline** (`HF_HUB_OFFLINE=1`) on **FLEURS** (`full200` = 200 utterances).
 
-### 2.1 Raspberry Pi 5 (16 GB CPU)
+### 2.1 Raspberry Pi 5 (4 GB CPU)
 
-![Raspberry Pi 5 16 GB Benchmark](assets/pi5_benchmark.svg)
+![Raspberry Pi 5 4 GB Benchmark](assets/pi5_benchmark.svg)
 
 - **`vi → en` Real-Time Paced:** Streaming speaks **5.52 s earlier** than Offline at the paired median (`−3.38 s` vs `+2.31 s`, `77%` before `speech_end`), while Offline uses **3.7× less CPU** (`RTF 0.258` vs `0.966`) and scores higher (`BLEU 19.64`, `WERn 9.38%`).
 - **`en → vi` Fast-Feed:** `Zipformer INT8` achieves `RTF 0.287` (`BLEU 29.96`), while `Faster-Whisper base.en` achieves `WERn 11.99%` (`BLEU 29.99`, `RTF 0.526`).
@@ -32,7 +32,7 @@ All benchmarks were run **100% offline** (`HF_HUB_OFFLINE=1`) on **FLEURS** (`fu
 <details>
 <summary>View full Raspberry Pi 5 &amp; Apple M1 benchmark tables</summary>
 
-#### Raspberry Pi 5 16 GB (`vi → en` 1.0× Real-Time Paced, N=200)
+#### Raspberry Pi 5 4 GB (`vi → en` 1.0× Real-Time Paced, N=200)
 
 | Metric | Offline (`Gipformer1.5-68M`) | Streaming (`Zipformer-30M + LA-2`) |
 |---|---:|---:|
@@ -41,7 +41,7 @@ All benchmarks were run **100% offline** (`HF_HUB_OFFLINE=1`) on **FLEURS** (`fu
 | Spoke before `speech_end` | 0 / 200 (0%) | **154 / 200 (77%)** |
 | Tail latency p50 / Fast-feed `RTF` p50 | **2.68 s** / **0.258** | 3.86 s / 0.966 |
 
-#### Raspberry Pi 5 16 GB (`en → vi` Fast-Feed, N=200)
+#### Raspberry Pi 5 4 GB (`en → vi` Fast-Feed, N=200)
 
 | Configuration | Success | WERn ↓ | BLEU ↑ | `e2s` p50 ↓ | `RTF` p50 ↓ |
 |---|---:|---:|---:|---:|---:|

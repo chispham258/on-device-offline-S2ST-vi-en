@@ -4,7 +4,7 @@
 
 **100% Offline** · **Pi 5 CPU `RTF 0.258`** · **Streaming `−3.38 s` trước khi dứt câu** · **2 chiều `vi ↔ en` Auto-LID**
 
-**OneVoice** là hệ thống **Speech-to-Speech Translation (S2ST)** hai chiều **Việt ↔ Anh**, chạy hoàn toàn offline và ưu tiên CPU cho thiết bị biên (**Raspberry Pi 5 16 GB**, **Apple M1**, **NVIDIA Jetson Orin**). Hỗ trợ **Chế độ Offline** (chính xác nhất) và **Chế độ Streaming** (phát tiếng trước khi người nói dứt câu).
+**OneVoice** là hệ thống **Speech-to-Speech Translation (S2ST)** hai chiều **Việt ↔ Anh**, chạy hoàn toàn offline và ưu tiên CPU cho thiết bị biên (**Raspberry Pi 5 4 GB**, **Apple M1**, **NVIDIA Jetson Orin**). Hỗ trợ **Chế độ Offline** (chính xác nhất) và **Chế độ Streaming** (phát tiếng trước khi người nói dứt câu).
 
 ---
 
@@ -22,9 +22,9 @@
 
 Toàn bộ benchmark chạy **100% offline** (`HF_HUB_OFFLINE=1`) trên tập **FLEURS** (`full200` = 200 câu).
 
-### 2.1 Raspberry Pi 5 (16 GB CPU)
+### 2.1 Raspberry Pi 5 (4 GB CPU)
 
-![Kết quả trên Raspberry Pi 5 16 GB](assets/pi5_benchmark.svg)
+![Kết quả trên Raspberry Pi 5 4 GB](assets/pi5_benchmark.svg)
 
 - **`vi → en` Nạp thời gian thực 1.0×:** Streaming phát tiếng **sớm hơn Offline 5.52 s** ở trung vị ghép cặp (`−3.38 s` vs `+2.31 s`, `77%` trước `speech_end`), trong khi Offline tiết kiệm CPU gấp **3.7×** (`RTF 0.258` vs `0.966`) và đạt chất lượng cao hơn (`BLEU 19.64`, `WERn 9.38%`).
 - **`en → vi` Fast-Feed:** `Zipformer INT8` đạt `RTF 0.287` (`BLEU 29.96`), còn `Faster-Whisper base.en` đạt `WERn 11.99%` (`BLEU 29.99`, `RTF 0.526`).
@@ -32,7 +32,7 @@ Toàn bộ benchmark chạy **100% offline** (`HF_HUB_OFFLINE=1`) trên tập **
 <details>
 <summary>Xem bảng số liệu chi tiết Raspberry Pi 5 &amp; Apple M1</summary>
 
-#### Raspberry Pi 5 16 GB (`vi → en` 1.0× Real-Time Paced, N=200)
+#### Raspberry Pi 5 4 GB (`vi → en` 1.0× Real-Time Paced, N=200)
 
 | Chỉ số | Offline (`Gipformer1.5-68M`) | Streaming (`Zipformer-30M + LA-2`) |
 |---|---:|---:|
@@ -41,7 +41,7 @@ Toàn bộ benchmark chạy **100% offline** (`HF_HUB_OFFLINE=1`) trên tập **
 | Phát tiếng trước `speech_end` | 0 / 200 (0%) | **154 / 200 (77%)** |
 | Tail latency p50 / Fast-feed `RTF` p50 | **2.68 s** / **0.258** | 3.86 s / 0.966 |
 
-#### Raspberry Pi 5 16 GB (`en → vi` Fast-Feed, N=200)
+#### Raspberry Pi 5 4 GB (`en → vi` Fast-Feed, N=200)
 
 | Cấu hình | Thành công | WERn ↓ | BLEU ↑ | `e2s` p50 ↓ | `RTF` p50 ↓ |
 |---|---:|---:|---:|---:|---:|

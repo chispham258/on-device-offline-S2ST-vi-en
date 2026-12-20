@@ -3,7 +3,7 @@
   <rect x="0.5" y="0.5" width="1119" height="319" rx="12" fill="none" stroke="#E2E8F0"/>
 
   <!-- Main Title -->
-  <text x="560" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Raspberry Pi 5 (16 GB CPU)</text>
+  <text x="560" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Raspberry Pi 5 (4 GB CPU)</text>
 
   <!-- Left Panel: Signed First-Audio Latency -->
   <rect x="24" y="54" width="524" height="242" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
