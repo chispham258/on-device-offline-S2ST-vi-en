@@ -1,0 +1,53 @@
+experiment:
+  name: full_vi_en_gipformer
+  classification: development
+  notes: 'Recommended CPU-efficient pipeline: SileroVAD(450ms) -> Gipformer1.5-68M-rnnt
+    (sherpa-onnx greedy, no KenLM) -> EnViT5MT(ct2 int8, max_length_ratio=3.0) ->
+    PiperTTS(sentence_chunking=true).'
+languages:
+  src: vi
+  tgt: en
+pipeline:
+  enabled: true
+  queue_sizes:
+    vad_asr: 128
+    asr_mt: 64
+    mt_tts: 64
+vad:
+  model: silero
+  params:
+    threshold: 0.5
+    min_silence_duration_ms: 450
+    speech_pad_ms: 30
+asr:
+  model: gipformer
+  params:
+    model_name: g-group-ai-lab/gipformer1.5-68M-rnnt
+    decoding_method: greedy_search
+    num_threads: 4
+    streaming: false
+    model_dir: asr-models/gipformer1.5-68M-rnnt
+mt:
+  model: envit5
+  params:
+    model_name: VietAI/envit5-translation
+    ct2_model_dir: models/envit5-ct2-int8
+    compute_type: int8
+    intra_threads: 2
+    max_length_ratio: 3.0
+tts:
+  model: language_router
+  params:
+    backends:
+      vi:
+        module: onevoice.components.piper_tts
+        model: piper
+        params:
+          voice: vi_VN-vais1000-medium
+          sentence_chunking: true
+      en:
+        module: onevoice.components.piper_tts
+        model: piper
+        params:
+          voice: en_US-lessac-medium
+          sentence_chunking: true

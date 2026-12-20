@@ -1,0 +1,65 @@
+# Streaming en -> vi: Silero VAD + FasterWhisperASRStreaming (base.en) + EnViT5(LA-2) + Piper vi.
+experiment:
+  name: full_en_vi_faster_whisper_streaming
+  classification: development
+  notes: >-
+    Streaming English-to-Vietnamese pipeline using faster-whisper base.en
+    (CT2 int8, 5s chunked streaming) -> EnViT5MT(ct2 int8, local_agreement=true,
+    min_commit_words=3) -> PiperTTS(vi_VN-vais1000-medium, sentence_chunking=true).
+
+languages:
+  src: en
+  tgt: vi
+
+pipeline:
+  enabled: true
+  queue_sizes:
+    vad_asr: 128
+    asr_mt: 64
+    mt_tts: 64
+
+vad:
+  model: silero
+  params:
+    threshold: 0.5
+    min_silence_duration_ms: 700
+    speech_pad_ms: 150
+
+asr:
+  model: faster_whisper_streaming
+  params:
+    model_name: base.en
+    device: cpu
+    compute_type: int8
+    beam_size: 1
+    num_workers: 4
+    chunk_batch_size: 2
+    stream_chunk_length: 5
+
+mt:
+  model: envit5
+  params:
+    model_name: VietAI/envit5-translation
+    ct2_model_dir: models/envit5-ct2-int8
+    compute_type: int8
+    intra_threads: 2
+    max_length_ratio: 3.0
+    local_agreement: true
+    min_commit_words: 3
+
+tts:
+  model: language_router
+  params:
+    backends:
+      vi:
+        module: onevoice.components.piper_tts
+        model: piper
+        params:
+          voice: vi_VN-vais1000-medium
+          sentence_chunking: true
+      en:
+        module: onevoice.components.piper_tts
+        model: piper
+        params:
+          voice: en_US-lessac-medium
+          sentence_chunking: true

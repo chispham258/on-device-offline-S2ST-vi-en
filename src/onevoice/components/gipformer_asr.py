@@ -96,6 +96,9 @@ class GipformerASR(BaseASR):
         encoder_file: str | None = None,
         decoder_file: str | None = None,
         joiner_file: str | None = None,
+        auto_gain: bool = False,
+        target_rms: float = 0.08,
+        max_gain: float = 60.0,
     ) -> None:
         try:
             import sherpa_onnx
@@ -113,6 +116,9 @@ class GipformerASR(BaseASR):
         self._num_threads = num_threads
         self._streaming = streaming
         self._min_emit_words = max(1, min_emit_words)
+        self._auto_gain = auto_gain
+        self._target_rms = target_rms
+        self._max_gain = max_gain
 
         enc, dec, joi, tokens = _resolve_files(
             model_name, model_dir, encoder_file, decoder_file, joiner_file
@@ -137,6 +143,38 @@ class GipformerASR(BaseASR):
         self._t_last = 0.0
         self._stream = None
         self._emitted_words = 0
+        self._agc_rms = 0.0
+
+    def _apply_agc(self, pcm: np.ndarray, *, streaming: bool) -> np.ndarray:
+        """Boost ultra-quiet audio toward target_rms when auto_gain is enabled."""
+        if not self._auto_gain or pcm.size == 0:
+            return pcm
+        if streaming:
+            c_rms = float(np.sqrt(np.mean(pcm * pcm)))
+            if c_rms > 1e-4:
+                if self._agc_rms == 0.0:
+                    self._agc_rms = c_rms
+                else:
+                    alpha = 0.3 if c_rms > self._agc_rms else 0.02
+                    self._agc_rms = alpha * c_rms + (1.0 - alpha) * self._agc_rms
+            if self._agc_rms <= 1e-6:
+                return pcm
+            gain = min(self._max_gain, max(1.0, self._target_rms / self._agc_rms))
+        else:
+            peak = float(np.max(np.abs(pcm)))
+            if peak <= 1e-8:
+                return pcm
+            active = pcm[np.abs(pcm) > 0.05 * peak]
+            target = active if active.size >= 160 else pcm
+            active_rms = float(np.sqrt(np.mean(target * target)))
+            if active_rms <= 1e-6:
+                return pcm
+            gain = min(self._max_gain, max(1.0, self._target_rms / active_rms))
+        out = pcm * gain
+        out_peak = float(np.max(np.abs(out)))
+        if out_peak > 0.95:
+            out = out * (0.95 / out_peak)
+        return out.astype(np.float32)
 
     def push(self, chunk: AudioChunk) -> Sequence[AsrEvent]:
         self._check_not_flushed()
@@ -154,6 +192,7 @@ class GipformerASR(BaseASR):
 
         if self._stream is None:
             self._stream = self._rec.create_stream()
+        pcm = self._apply_agc(pcm, streaming=True)
         self._stream.accept_waveform(_TARGET_SR, pcm)
         while self._rec.is_ready(self._stream):
             self._rec.decode_stream(self._stream)
@@ -201,7 +240,7 @@ class GipformerASR(BaseASR):
 
         if not self._chunks:
             return []
-        pcm = np.concatenate(self._chunks)
+        pcm = self._apply_agc(np.concatenate(self._chunks), streaming=False)
         stream = self._rec.create_stream()
         stream.accept_waveform(_TARGET_SR, pcm)
         self._rec.decode_stream(stream)
@@ -224,6 +263,7 @@ class GipformerASR(BaseASR):
         self._t_last = 0.0
         self._stream = None
         self._emitted_words = 0
+        self._agc_rms = 0.0
 
     def provenance(self) -> dict[str, object]:
         return {
@@ -236,4 +276,5 @@ class GipformerASR(BaseASR):
             "max_active_paths": self._max_active_paths,
             "num_threads": self._num_threads,
             "streaming": self._streaming,
+            "auto_gain": self._auto_gain,
         }

@@ -237,3 +237,32 @@ def test_streaming_min_emit_words_batches_partials(
     assert len(tail) == 1
     assert tail[0].is_final is True
     assert tail[0].text == "năm"
+
+
+def test_auto_gain_off_leaves_quiet_audio_untouched(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_fake_sherpa(monkeypatch)
+    from onevoice.components.gipformer_asr import GipformerASR
+
+    asr = GipformerASR(streaming=True, auto_gain=False)
+    quiet = np.full(1600, 0.001, dtype=np.float32)
+    out = asr._apply_agc(quiet, streaming=True)
+    np.testing.assert_array_equal(out, quiet)
+
+
+def test_auto_gain_boosts_quiet_streaming_audio_and_resets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_fake_sherpa(monkeypatch)
+    from onevoice.components.gipformer_asr import GipformerASR
+
+    asr = GipformerASR(streaming=True, auto_gain=True, target_rms=0.08, max_gain=60.0)
+    quiet = np.full(1600, 0.001, dtype=np.float32)
+    boosted = asr._apply_agc(quiet, streaming=True)
+    assert float(np.sqrt(np.mean(boosted * boosted))) > 0.05
+    assert float(np.max(np.abs(boosted))) <= 0.95
+    assert asr._agc_rms > 0.0
+
+    asr.reset()
+    assert asr._agc_rms == 0.0

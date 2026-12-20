@@ -1,0 +1,561 @@
+{
+  "framework_source": "cd797ecc617b2c2355875bcc4984a06dfa34fad4",
+  "device": "Raspberry Pi 5 16 GB",
+  "backend": "CPU",
+  "packages_vi_en": {
+    "sherpa-onnx": "2.0.3",
+    "ctranslate2": "4.8.3",
+    "torch": "2.13.0+cpu",
+    "silero-vad": "6.2.1",
+    "onnxruntime": "1.22.1",
+    "piper-tts": "1.6.0",
+    "sentencepiece": "0.2.2"
+  },
+  "packages_en_vi": {
+    "faster-whisper": "1.2.1",
+    "transformers": "4.57.6",
+    "huggingface-hub": "0.36.2",
+    "tokenizers": "0.22.2",
+    "numpy": "1.26.4",
+    "onnxruntime": "1.22.1",
+    "ctranslate2": "4.8.3",
+    "sherpa-onnx": "2.0.3"
+  },
+  "asr_revisions": {
+    "g-group-ai-lab/gipformer1.5-68M-rnnt": "dd9227dcd8705c13f33bdbe59728d546ab94480f",
+    "hynt/Zipformer-30M-RNNT-Streaming-6000h": "c122fdc21cea4894fd775e9d3fe66ebbc787e26b",
+    "k2-fsa/sherpa-onnx-zipformer-gigaspeech-2023-12-12": "2731b35dc2b86ccfdf2f71907440c41dcba62d01",
+    "Systran/faster-whisper-base.en": "3d3d5dee26484f91867d81cb899cfcf72b96be6c"
+  },
+  "english_fleurs_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "runs": {
+    "A-screen22-paced": {
+      "language_pair": "vi_en",
+      "utterances_ok": 22,
+      "real_time": true,
+      "utterances_fresh": 22,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "54.0",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "57.3",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1609392,
+        "wall_s": 325.3,
+        "throttle_warning": false
+      },
+      "refs_sha256": "59158be7f9c08badc080db727f6b05c2bae0cca8f2280c139b1dab2ea274ad58",
+      "config_hash": "15218e609314d52038c458144d8f2e3c33827436dfdf004ea16680df18644f49",
+      "started_at": "2026-12-11T15:18:48.712061+00:00",
+      "finished_at": "2026-12-11T15:24:13.651744+00:00",
+      "benchmark_wall_seconds_recorded": 324.94,
+      "metrics": {
+        "bleu": 18.69,
+        "chrf": 53.2,
+        "chrfpp": 49.46,
+        "wer_normalized": 0.1079,
+        "end_to_speech_ms": 2279.0,
+        "end_to_speech_ms.p50": 2278.628222000009,
+        "end_to_speech_ms.p95": 3427.695539999945,
+        "pipeline_rtf": 1.215,
+        "pipeline_rtf.p50": 1.214973992765567,
+        "pipeline_rtf.p95": 1.3486989721854334
+      }
+    },
+    "A-full200": {
+      "language_pair": "vi_en",
+      "utterances_ok": 200,
+      "real_time": false,
+      "utterances_fresh": 200,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "61.1",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "65.0",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1865168,
+        "wall_s": 688.3,
+        "throttle_warning": false
+      },
+      "refs_sha256": "7eb65bafa0634292ed117209ca380e0a8d567c456710cba1d3917cac72971aa0",
+      "config_hash": "15218e609314d52038c458144d8f2e3c33827436dfdf004ea16680df18644f49",
+      "started_at": "2026-12-11T15:29:59.564825+00:00",
+      "finished_at": "2026-12-11T15:41:26.743387+00:00",
+      "benchmark_wall_seconds_recorded": 687.179,
+      "metrics": {
+        "bleu": 19.64,
+        "chrf": 53.09,
+        "chrfpp": 49.76,
+        "wer_normalized": 0.09378,
+        "end_to_speech_ms": 2338.0,
+        "end_to_speech_ms.p50": 2337.5810659999843,
+        "end_to_speech_ms.p95": 3758.426675999999,
+        "pipeline_rtf": 0.2575,
+        "pipeline_rtf.p50": 0.2574806128524008,
+        "pipeline_rtf.p95": 0.3129978369244956
+      }
+    },
+    "A-full200-paced": {
+      "language_pair": "vi_en",
+      "utterances_ok": 200,
+      "real_time": true,
+      "utterances_fresh": 200,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "63.4",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "59.0",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1881344,
+        "wall_s": 3240.5,
+        "throttle_warning": false
+      },
+      "refs_sha256": "7eb65bafa0634292ed117209ca380e0a8d567c456710cba1d3917cac72971aa0",
+      "config_hash": "15218e609314d52038c458144d8f2e3c33827436dfdf004ea16680df18644f49",
+      "started_at": "2026-12-11T16:27:14.984078+00:00",
+      "finished_at": "2026-12-11T17:21:14.385902+00:00",
+      "benchmark_wall_seconds_recorded": 3239.402,
+      "metrics": {
+        "bleu": 19.64,
+        "chrf": 53.09,
+        "chrfpp": 49.76,
+        "wer_normalized": 0.09378,
+        "end_to_speech_ms": 2310.0,
+        "end_to_speech_ms.p50": 2309.8452889998953,
+        "end_to_speech_ms.p95": 3768.813863000105,
+        "pipeline_rtf": 1.217,
+        "pipeline_rtf.p50": 1.2168869847139363,
+        "pipeline_rtf.p95": 1.2688368919753448
+      }
+    },
+    "B-screen22-paced": {
+      "language_pair": "vi_en",
+      "utterances_ok": 22,
+      "real_time": true,
+      "utterances_fresh": 22,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "55.6",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "62.2",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1261120,
+        "wall_s": 342.8,
+        "throttle_warning": false
+      },
+      "refs_sha256": "59158be7f9c08badc080db727f6b05c2bae0cca8f2280c139b1dab2ea274ad58",
+      "config_hash": "6bbfd28ccc87cdf1b4f5e6753af19da05f1b0fede27a5be28319e9584a1a20d6",
+      "started_at": "2026-12-11T15:24:15.345860+00:00",
+      "finished_at": "2026-12-11T15:29:57.866689+00:00",
+      "benchmark_wall_seconds_recorded": 342.521,
+      "metrics": {
+        "bleu": 19.01,
+        "chrf": 51.26,
+        "chrfpp": 47.58,
+        "wer_normalized": 0.1248,
+        "end_to_speech_ms": 936.7,
+        "end_to_speech_ms.p50": 936.7145710000386,
+        "end_to_speech_ms.p95": 2535.113363999926,
+        "pipeline_rtf": 1.259,
+        "pipeline_rtf.p50": 1.2589310164215715,
+        "pipeline_rtf.p95": 1.4089522853142054
+      }
+    },
+    "B-full200": {
+      "language_pair": "vi_en",
+      "utterances_ok": 200,
+      "real_time": false,
+      "utterances_fresh": 2,
+      "utterances_resumed": 198,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "62.8",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "63.9",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1224768,
+        "wall_s": 41.6,
+        "throttle_warning": false
+      },
+      "refs_sha256": "7eb65bafa0634292ed117209ca380e0a8d567c456710cba1d3917cac72971aa0",
+      "config_hash": "6bbfd28ccc87cdf1b4f5e6753af19da05f1b0fede27a5be28319e9584a1a20d6",
+      "started_at": "2026-12-11T16:26:31.992349+00:00",
+      "finished_at": "2026-12-11T16:27:12.443947+00:00",
+      "benchmark_wall_seconds_recorded": 40.452,
+      "metrics": {
+        "bleu": 18.0,
+        "chrf": 51.1,
+        "chrfpp": 47.83,
+        "wer_normalized": 0.1204,
+        "end_to_speech_ms": 2779.0,
+        "end_to_speech_ms.p50": 2779.145306999908,
+        "end_to_speech_ms.p95": 6575.605450999774,
+        "pipeline_rtf": 0.9664,
+        "pipeline_rtf.p50": 0.9664136930635704,
+        "pipeline_rtf.p95": 1.3610086231292495
+      }
+    },
+    "B-full200-paced": {
+      "language_pair": "vi_en",
+      "utterances_ok": 200,
+      "real_time": true,
+      "utterances_fresh": 200,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "57.9",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "63.9",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1353408,
+        "wall_s": 3609.1,
+        "throttle_warning": false
+      },
+      "refs_sha256": "7eb65bafa0634292ed117209ca380e0a8d567c456710cba1d3917cac72971aa0",
+      "config_hash": "6bbfd28ccc87cdf1b4f5e6753af19da05f1b0fede27a5be28319e9584a1a20d6",
+      "started_at": "2026-12-11T17:21:16.890308+00:00",
+      "finished_at": "2026-12-11T18:21:24.860315+00:00",
+      "benchmark_wall_seconds_recorded": 3607.97,
+      "metrics": {
+        "bleu": 18.0,
+        "chrf": 51.1,
+        "chrfpp": 47.83,
+        "wer_normalized": 0.1204,
+        "end_to_speech_ms": 1288.0,
+        "end_to_speech_ms.p50": 1288.349243999619,
+        "end_to_speech_ms.p95": 3345.08341900073,
+        "pipeline_rtf": 1.319,
+        "pipeline_rtf.p50": 1.3190401092361348,
+        "pipeline_rtf.p95": 1.5824412034900133
+      }
+    },
+    "zipformer-refs": {
+      "language_pair": "en_vi",
+      "utterances_ok": 200,
+      "real_time": false,
+      "utterances_fresh": 200,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "54.5",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "64.5",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 1513632,
+        "wall_s": 575.9,
+        "throttle_warning": false
+      },
+      "refs_sha256": "ec2324551590af7b030b739f8863b710a9a3800853c3ce3d0ec27a6415411f10",
+      "config_hash": "20e9812e5f5b6f929ff0cd77c124d8b867762696855c96d16c509cca4b115e18",
+      "started_at": "2026-12-12T05:47:55.604744+00:00",
+      "finished_at": "2026-12-12T05:57:29.215286+00:00",
+      "benchmark_wall_seconds_recorded": 573.611,
+      "metrics": {
+        "bleu": 29.96,
+        "chrf": 50.25,
+        "chrfpp": 49.7,
+        "wer_normalized": 0.1845,
+        "end_to_speech_ms": 2153.0,
+        "end_to_speech_ms.p50": 2153.071330001694,
+        "end_to_speech_ms.p95": 3286.02557600243,
+        "pipeline_rtf": 0.2869,
+        "pipeline_rtf.p50": 0.286898701236756,
+        "pipeline_rtf.p95": 0.3679145817736744
+      }
+    },
+    "whisper-refs": {
+      "language_pair": "en_vi",
+      "utterances_ok": 200,
+      "real_time": false,
+      "utterances_fresh": 200,
+      "utterances_resumed": 0,
+      "device": {
+        "before": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "64.5",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "after": {
+          "model": "Raspberry Pi 5 Model B Rev 1.1",
+          "mem_total_kb": "16607552",
+          "governor": "ondemand",
+          "cpu_max_khz": "2400000",
+          "soc_temp_c": "65.5",
+          "throttled": "0x0",
+          "hailo": "unknown"
+        },
+        "max_rss_kb": 2078624,
+        "wall_s": 1093.0,
+        "throttle_warning": false
+      },
+      "refs_sha256": "ec2324551590af7b030b739f8863b710a9a3800853c3ce3d0ec27a6415411f10",
+      "config_hash": "a316a956077ed3ae4eb0eaf8f493e3d0df3dc13016fe63d0d866360c9b15c6b7",
+      "started_at": "2026-12-12T05:57:46.266989+00:00",
+      "finished_at": "2026-12-12T06:15:57.334238+00:00",
+      "benchmark_wall_seconds_recorded": 1091.067,
+      "metrics": {
+        "bleu": 29.99,
+        "chrf": 51.26,
+        "chrfpp": 50.41,
+        "wer_normalized": 0.1199,
+        "end_to_speech_ms": 4145.0,
+        "end_to_speech_ms.p50": 4144.961369995144,
+        "end_to_speech_ms.p95": 6516.313466003339,
+        "pipeline_rtf": 0.5262,
+        "pipeline_rtf.p50": 0.5262105096963668,
+        "pipeline_rtf.p95": 0.7382261383333034
+      }
+    }
+  },
+  "paired_vi_en": {
+    "screen22-paced": {
+      "stage": "screen22-paced",
+      "versions": {
+        "A": {
+          "n_ok": 22,
+          "empty_mt": 0,
+          "wer_norm": 0.10792580101180438,
+          "bleu": 18.690620081930813,
+          "chrf": 53.2023824076581,
+          "signed_e2s": {
+            "measured": 22,
+            "unmeasurable": 0,
+            "p50": 2278.628222000009,
+            "p95": 3427.695539999945,
+            "max": 3484.526232999997,
+            "mean": 2364.4728816818174,
+            "min": 1294.3702669999766,
+            "before_speech_end_count": 0,
+            "before_speech_end_pct": 0.0
+          },
+          "tail_latency": {
+            "measured": 22,
+            "unmeasurable": 0,
+            "p50": 2344.2913309999653,
+            "p95": 4085.7512129999805,
+            "max": 4484.548404999998,
+            "mean": 2588.2072882727284
+          },
+          "wall_s": 325.3
+        },
+        "B": {
+          "n_ok": 22,
+          "empty_mt": 0,
+          "wer_norm": 0.12478920741989882,
+          "bleu": 19.01228309509432,
+          "chrf": 51.25902639863287,
+          "signed_e2s": {
+            "measured": 22,
+            "unmeasurable": 0,
+            "p50": -2554.413441999941,
+            "p95": 1932.835663999981,
+            "max": 2535.113363999926,
+            "mean": -3215.04360154545,
+            "min": -9164.924155999983,
+            "before_speech_end_count": 18,
+            "before_speech_end_pct": 81.8
+          },
+          "tail_latency": {
+            "measured": 22,
+            "unmeasurable": 0,
+            "p50": 2987.6903320000565,
+            "p95": 5406.357975999981,
+            "max": 5984.99330300001,
+            "mean": 3249.1225753636445
+          },
+          "wall_s": 342.8
+        }
+      },
+      "paired_b_minus_a": {
+        "signed_e2s_ms": {
+          "n": 22,
+          "median": -5540.1,
+          "ci95_low": -6560.2,
+          "ci95_high": -3545.1
+        },
+        "tail_latency_ms": {
+          "n": 22,
+          "median": 567.0,
+          "ci95_low": 203.9,
+          "ci95_high": 1127.5
+        },
+        "p50_lead_a_minus_b_ms": 4833.041663999949,
+        "gate_300ms_pass": true
+      }
+    },
+    "full200-paced": {
+      "stage": "full200-paced",
+      "versions": {
+        "A": {
+          "n_ok": 200,
+          "empty_mt": 0,
+          "wer_norm": 0.09377975245953665,
+          "bleu": 19.639811580688704,
+          "chrf": 53.089519427788964,
+          "signed_e2s": {
+            "measured": 200,
+            "unmeasurable": 0,
+            "p50": 2309.8452889998953,
+            "p95": 3768.813863000105,
+            "max": 6201.730148000024,
+            "mean": 2472.824104214946,
+            "min": 1195.8762079993903,
+            "before_speech_end_count": 0,
+            "before_speech_end_pct": 0.0
+          },
+          "tail_latency": {
+            "measured": 200,
+            "unmeasurable": 0,
+            "p50": 2680.5822169999374,
+            "p95": 4672.341916999358,
+            "max": 7846.081510000658,
+            "mean": 2874.871220014947
+          },
+          "wall_s": 3240.5
+        },
+        "B": {
+          "n_ok": 200,
+          "empty_mt": 0,
+          "wer_norm": 0.12043795620437957,
+          "bleu": 17.99542619849989,
+          "chrf": 51.09620446447673,
+          "signed_e2s": {
+            "measured": 200,
+            "unmeasurable": 0,
+            "p50": -3382.9718759998286,
+            "p95": 2348.4969479995925,
+            "max": 3710.687138999674,
+            "mean": -3967.7757625349245,
+            "min": -27900.62995399967,
+            "before_speech_end_count": 154,
+            "before_speech_end_pct": 77.0
+          },
+          "tail_latency": {
+            "measured": 200,
+            "unmeasurable": 0,
+            "p50": 3858.4117339996737,
+            "p95": 9674.360864000846,
+            "max": 22108.34185299973,
+            "mean": 4700.202503050024
+          },
+          "wall_s": 3609.1
+        }
+      },
+      "paired_b_minus_a": {
+        "signed_e2s_ms": {
+          "n": 200,
+          "median": -5521.4,
+          "ci95_low": -6368.8,
+          "ci95_high": -4567.0
+        },
+        "tail_latency_ms": {
+          "n": 200,
+          "median": 1168.3,
+          "ci95_low": 1012.0,
+          "ci95_high": 1402.5
+        },
+        "p50_lead_a_minus_b_ms": 5692.817164999724,
+        "gate_300ms_pass": true
+      }
+    }
+  }
+}

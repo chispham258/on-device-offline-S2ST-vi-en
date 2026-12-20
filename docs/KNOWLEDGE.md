@@ -8,54 +8,36 @@ table) is in `docs/archive/KNOWLEDGE-full-2026-11-22.md`; doc map in
 
 ## Current status
 
-**Now (2026-11-22).** Pre-deploy optimisation of the vi->en pipeline on the
-Mac, then on-device work on **Raspberry Pi 5 16 GB + AI HAT+ 2 (Hailo-10H)**
-first, **Jetson Orin 32 GB** second (D89, D92). Snapdragon dropped.
+**Now (2026-12-19).** Branch `feat/streaming-chunkformer-la2` (merged `origin/bench/pi5-onevoice-2026-12-12`). Target hardware: **Raspberry Pi 5 16 GB (CPU verified)** first, **NVIDIA Jetson Orin 32 GB** second (D89, D103). Hailo-10H NPU acceleration is parked after DFC 5.4.0 full-encoder parse failures and frontend HEF numerical parity failure (D103).
 
-Default vi->en pipeline, `configs/full_vi_en_hybrid_async.yaml`:
+Active `vi ↔ en` system (D100–D104):
 
 | Stage | Component | Decision |
 |---|---|---|
-| VAD | Silero, 700 ms min silence | see D43 |
-| ASR | `nguyenvulebinh/wav2vec2-base-vietnamese-250h` + 4-gram KenLM (1.36 GB, CC-BY-NC), pyctcdecode beam 100 | see D80 |
-| MT | `VietAI/envit5-translation` on CTranslate2 float32 (`models/envit5-ct2-float32`) | see D68, D91 |
-| TTS | Piper via `language_router` (en: `en_US-lessac-medium`); vi target uses VieNeu | see D79, D86 |
+| VAD | Silero (450 ms min silence Offline / 700 ms Streaming) | see D43, D100, D102 |
+| LID | `WhisperLID` (`faster-whisper tiny` int8, 2.0 s window, 4 threads, binary `{vi, en}`) | see D104 |
+| ASR `vi → en` (Default, Version A) | `g-group-ai-lab/gipformer1.5-68M-rnnt` (`sherpa-onnx`, greedy, 258 MB; `configs/full_vi_en_gipformer.yaml`) | see D100 |
+| ASR `vi → en` (Streaming, Version B) | `hynt/Zipformer-30M-RNNT-Streaming-6000h` (`chunk-16`, beam 4, 50.8 MB; `configs/full_vi_en_zipformer_streaming.yaml`) | see D102 |
+| ASR `en → vi` | `faster-whisper base.en` CT2 int8 (`configs/full_en_vi_faster_whisper.yaml`) or `zipformer-gigaspeech int8` (`configs/full_en_vi_gipformer.yaml`) | see D101 |
+| MT `vi ↔ en` | `VietAI/envit5-translation` CT2 `int8` (`models/envit5-ct2-int8`, ~264 MB; + LA-2 for Version B) | see D68, D98, D100, D102 |
+| TTS `vi ↔ en` | Piper via `language_router` (`en_US-lessac-medium`, `vi_VN-vais1000-medium`, sentence chunking; VieNeu opt-in) | see D79, D100 |
 
-Full-200 quality (D80): **BLEU 17.51**, chrF 50.59, **COMET 0.7545**, WER norm
-**0.1373**, pipeline RTF p50 0.196. Latency on M1 (O0): post-speech p50 2275 ms,
-p95 5795 ms; **120/200 > 2000 ms**. Stages run sequentially per utterance
-(ASR flush 33 %, MT 37 %, TTS 24 %); ASR flush is the encoder (525 ms), beam
-decode only 24 ms (D90).
+Headline verified results (FLEURS `full200`, `HF_HUB_OFFLINE=1`):
+- **Mac M1 `vi → en` (D100):** Version A **BLEU 20.13**, **COMET 0.7843**, **WERn 0.0938**, `e2s` p50 `1021 ms`, `pipeline_rtf` `0.111`, `0/200` empty. Version B `BLEU 17.70`, `COMET 0.7471`, `WERn 0.1203`, `RTF 0.407`; real-time `screen22` `signed_e2s` p50 **−3907.4 ms** (`20/22` before `speech_end`, D102).
+- **Raspberry Pi 5 16 GB CPU (`governor=ondemand`, `throttled=0x0`, 2026-12-12, D103):**
+  - `vi → en` real-time paced (`200/200`): Version A `WERn 9.38%`, `BLEU 19.64`, `signed_e2s` p50 `+2.31 s` (p95 `+3.77 s`), fast-feed **`RTF 0.258`**. Version B `WERn 12.04%`, `BLEU 18.00`, **`signed_e2s` p50 −3.38 s** (`154/200` before `speech_end`, paired median **5.52 s** earlier than A, 95% CI `4.57–6.37 s`), fast-feed `RTF 0.966`.
+  - `en → vi` fast-feed (`200/200`): `Zipformer INT8` (`BLEU 29.96`, `WERn 18.45%`, `e2s` p50 `2.15 s`, **`RTF 0.287`**) vs `Faster-Whisper base.en` (`BLEU 29.99`, `WERn 11.99%`, `e2s` p50 `4.14 s`, **`RTF 0.526`**).
 
 **Open work, in order**
-1. Pipeline optimisation plan `docs/superpowers/plans/2026-11-22-pipeline-optimize.md`:
-   L1 done (D90/D91), L2 dropped, L3 (encoder backend) device-dependent,
-   L4 TTS first audio not started; segment-level overlap closed (D93).
-2. Pi 5 CPU run: kit built (D94, `deploy/pi5/README.md`); Pi set up 2026-11-24
-   (`ssh pi5`, repo `/mnt/usb/OneVoiceDemo`, env on SD). 1-utt smoke matches
-   D80 text; full-200 not run yet (stopped at 4/200, resumes). Hailo-10H driver
-   loaded 2026-11-30 (`hailo1x_pci`, node `/dev/h1x-0`, HailoRT/FW 5.5.0). GenAI HEFs
-   closed by D95. Two plans run in parallel: CPU `docs/superpowers/plans/2026-11-27-pi5-cpu-optimize.md`
-   (Mac + Pi) and Hailo encoder `docs/superpowers/plans/2026-11-30-pi5-hailo-encoder.md`
-   (x86 Linux DFC host, then Pi).
-3. BLEU > 20 track: only PhoWhisper-large reaches it (20.26, D83) and it is 5.5x
-   too slow on host. Small Whisper variants lose to D80 (PhoWhisper-base WER
-   0.211, small 0.191 vs 0.137 on fixed-22; `docs/investigations/2026-10-22-asr-mt-bakeoff/report.md`).
-4. Device role per slot/gate is owner-open.
+1. Codebase cleanup (`OneVoiceDemo`) once owner approves cleanup scope; sync `OneVoiceDemo-clean` with Pi 5 results & push to clean GitHub repo.
+2. Update `README.md` / `README.vi.md` with the 2026-12-12 Pi 5 hardware benchmark numbers.
+3. Verify commercial licences for `gipformer1.5-68M-rnnt` and `Zipformer-30M-RNNT-Streaming-6000h`.
+4. Port & benchmark on Jetson Orin 32 GB (D89).
+5. Optional polish: ITN for numbers/years, `vibert-capu` for long dialogues, browser `VoiceOrbView.tsx` resampling fix.
 
-**Paused / parked.** Phase 6C MOS (D69–D78, Q9): paused since D79, read
-D77, D78, Q9 before resuming. MT zh->vi, ko->vi blocked (D67). TTS en/zh/ko
-registry decision deferred (D69). ASR D60 selection unresolved (D61).
+**Paused / parked.** Phase 6C MOS (D69–D78, Q9): paused since D79. MT `zh->vi`, `ko->vi` blocked (D67). Hailo-10H NPU acceleration parked (D95, D103).
 
-**Working rules that bite.** Never commit `CLAUDE.md` (owner edit),
-`test_survey/`, `DMH_OVC/`; no `Co-Authored-By` trailer. Lint `src tests
-scripts` (untracked `DMH_OVC/` fails repo-wide ruff). Default-config changes
-need owner OK. Envs: `.venv` main (CT2, pyctcdecode, kenlm), `.venv-e2e`,
-`.venv-mt` (COMET via `scripts/score_comet.py`), `.venv-tts-vieneu`
-(`onnxruntime<1.23`), `.venv-ort` (ORT 1.32, ONNX probes). Screening protocol:
-fixed-22 (`corpora/fleurs_vi_en_200/refs_screen22.jsonl`), paired base/candidate
-reps run sequentially, pooled paired bootstrap; full-200 before any default change.
-Screen runner: `runs/bakeoff_vi_en/run_arm.py --base-config ... --refs ... --out ...`.
+**Working rules that bite.** Never commit `CLAUDE.md` (owner edit), `test_survey/`, `DMH_OVC/`; no `Co-Authored-By` trailer. Lint `src tests scripts` (`docs/investigations/` has pre-existing ruff issues). Default-config changes need owner OK. **Knowledge sync rule:** whenever `docs/KNOWLEDGE.md` or `knowledge.md` is updated, rewrite `Current status` and summary tables to match the latest state — never append-only. Envs: `.venv` main (CT2, pyctcdecode, kenlm, gradio, faster-whisper), `.venv-sherpa` (`sherpa-onnx`).
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -63,17 +45,19 @@ Screen runner: `runs/bakeoff_vi_en/run_arm.py --base-config ... --refs ... --out
 | 4 | Model integration: Whisper, Opus-MT/m2m100/NLLB, Piper/MMS, Silero | Gate passed 2026-08-04 (10/10 criteria; CI run 30872311456) |
 | 4.1 | Framework hardening F1–F6 | Closed, framework frozen (D50); `docs/PHASE_4_1_CLOSING_REPORT.md` |
 | 5.0 | Whisper checkpoint quality reference | Closed: `turbo` is quality reference (D51) |
-| 6 | Track A selection per slot + async pipeline | **In progress** |
-| 7–8 | Device port | Started as on-device plan (D89, D92); not designed |
+| 6 | Track A selection per slot + async/streaming pipeline | **Done for `vi↔en` (D100–D104)**; `zh`/`ko`/MOS parked |
+| 7–8 | Device port (Pi 5 + Jetson Orin) | **Pi 5 16 GB CPU verified full-200 (D103)**; Jetson Orin pending |
 
 | Slot / direction | Status |
 |---|---|
-| ASR vi->en | Working candidate wav2vec2 + LM (D80); turbo quality reference; D60 selection unresolved (D61) |
-| MT vi->en, en->vi | `envit5-translation` (D65, D68); CT2 backend default for vi->en (D91) |
-| MT vi->zh, vi->ko | `madlad400-3b-mt` (D65) |
-| MT zh->vi, ko->vi | Blocked: Gate D / no corpus (D67) |
-| TTS vi | `vieneu` (VieNeu-TTS v3 Turbo, voice `Mai Anh`), owner decision without MOS (D79) |
-| TTS en/zh/ko | Piper voices in use; registry decision deferred (D69) |
+| ASR `vi → en` | **Default: `gipformer1.5-68M-rnnt` (D100)**; Streaming: `Zipformer-30M-Streaming-6000h` (D102) |
+| ASR `en → vi` | Offline: `faster-whisper base.en` CT2 int8 (accuracy) / `zipformer-gigaspeech int8` (speed) (see D101, D103); Streaming: `streaming-zipformer-en` + `auto_gain` (see D105) |
+| LID `vi ↔ en` | **`WhisperLID` (`faster-whisper tiny` int8, 2.0 s)** integrated in `src/onevoice/components/whisper_lid.py` (D104) |
+| MT `vi ↔ en` | **`envit5-translation` CT2 `int8`** default (D98, D100); + LA-2 for streaming (D102) |
+| MT `vi → zh`, `vi → ko` | `madlad400-3b-mt` (D65) |
+| MT `zh → vi`, `ko → vi` | Blocked: Gate D / no corpus (D67) |
+| TTS `vi`, `en` | **Piper** (`en_US-lessac-medium`, `vi_VN-vais1000-medium`) CPU default; `VieNeu` opt-in (D79) |
+| TTS `zh`, `ko` | Piper voices in use; registry decision deferred (D69) |
 
 ## Decision ledger
 
@@ -161,7 +145,7 @@ that replaced it.
 | D77 | Short 20-trial sessions, 8 blocks, >= 8 raters/block | Rater count superseded by D78 |
 | D78 | Single-rater panel is official 6C result (post-hoc, report as such) | Paused; sub-decisions Q9 |
 | D79 | VieNeu-TTS v3 Turbo is vi TTS, voice `Mai Anh`, no MOS (`.venv-tts-vieneu`) | Active |
-| D80 | ASR vi->en working candidate: wav2vec2-vi-250h + 4-gram KenLM, beam 100, alpha 0.5, beta 1.5; full-200 BLEU 17.51 / COMET 0.7545 / WER 0.1373 / RTF 0.196. Not a D60 selection; LM kept unpruned | Active |
+| D80 | ASR vi->en working candidate: wav2vec2-vi-250h + 4-gram KenLM, beam 100, alpha 0.5, beta 1.5; full-200 BLEU 17.51 / COMET 0.7545 / WER 0.1373 / RTF 0.196. Not a D60 selection; LM kept unpruned | Superseded by D100 (kept as historical baseline) |
 | D81 | BLEU gap attribution: ASR model 98.6 %, VAD 1.4 %, integration 0; names/numbers are the costly errors (gold-MT 23.86) | Active finding |
 | D82 | PhoWhisper fixed-22: large speed_fallback (BLEU 17.40, RTF 1.79), medium reject | Closed |
 | D83 | PhoWhisper-large full-200: BLEU 20.26 [18.34, 22.30], COMET 0.7907, WER 0.0912, RTF 1.078 -> quality pass, speed fail | Closed; quality-only |
@@ -171,8 +155,8 @@ that replaced it.
 | D87 | O2 incremental wav2vec2 encoder: all quality margins fail -> opt-in only | Closed |
 | D88 | M1 number/date ITN on MT input: full-200 proxy +0.26 BLEU (17.77), gate 18.51 fails -> closed, not deployed | Closed |
 | D89 | Targets are Jetson Orin 32 GB + Raspberry Pi 5 16 GB; Snapdragon dropped (owner) | Active |
-| D90 | envit5 CTranslate2 float32 backend: byte-identical (66/66, 200/200), MT -19 %, post-speech -171 ms; int8 rejected (COMET -0.010); beam width not a lever; ORT encoder 2.2x slower on M1 (`docs/investigations/2026-11-22-pipeline-optimize/report.md`) | Active |
-| D91 | CT2 float32 made default vi->en MT; owner waived the 25 % speed gate for this change only | Active |
+| D90 | envit5 CTranslate2 float32 backend: byte-identical (66/66, 200/200), MT -19 %, post-speech -171 ms; int8 rejected (COMET -0.010); beam width not a lever; ORT encoder 2.2x slower on M1 (`docs/investigations/2026-11-22-pipeline-optimize/report.md`) | INT8 reject reversed for Pi 5 by D98; default CT2 fp32 superseded by D100 |
+| D91 | CT2 float32 made default vi->en MT; owner waived the 25 % speed gate for this change only | Superseded by D98/D100 (CT2 int8 default) |
 | D92 | Pi 5 has AI HAT+ 2 (Hailo-10H, 8 GB): HEF models only, compiled on x86 Linux; envit5 stays on CPU; wav2vec2 encoder is NPU candidate (Assumed until measured) | Active |
 | D93 | Segment-level stage overlap closed at Stage 0, 2026-11-22: offline full-200 proxy seg700 BLEU 15.56 (Δ -1.95 [-2.85, -1.04]), COMET 0.7170, WER 0.1492 vs D80 17.51 / 0.7545 / 0.1373 — every gate fails (seg400 worse); cutting at VAD segments loses LM/MT context. No source change (`docs/investigations/2026-11-22-segment-overlap/report.md`) | Closed |
 | D94 | Pi 5 deployment kit (`deploy/pi5/`): rsync push, aarch64 uv env pinned to the Mac D80 versions, sha256 model lock + HF commit pins, offline bench recording device state (governor, temp, throttle, HAT presence). CPU only. Mac check: 22/22 hyps identical to D80 | Active |
@@ -180,10 +164,13 @@ that replaced it.
 | D96 | Pi 5 thread counts, 2026-12-05 T3 sweep (fixed-22, governor performance, 2 rounds): ASR torch_threads=2 + MT CT2 intra_threads=2 (`configs/pi5/threads_a2_m2.yaml`) cuts e2s p50 10.2 s → 5.5 s (Δ −4.79/−4.69 s, CI < 0 both rounds), pipeline RTF 1.03 → 0.55, MT flush −63 %, 22/22 hyps identical. Default 4/4 oversubscribes the 4 cores; CT2 fp32 is 2.7× slower at 4 threads than 2. Full-200 confirmed: 200/200 hyps identical, BLEU 17.51, e2s p50 11.8 s → 6.5 s (Δ −5.28 s [−6.31, −5.13]), RTF 1.04 → 0.60; adopted for Pi 5 (`docs/investigations/2026-11-27-pi5-cpu-optimize/report.md` §Threads) | Active |
 | D97 | Pi 5 sentence-chunked English Piper (`configs/pi5/tts_chunk.yaml`, a2_m2 + chunking), 2026-12-05 screen22 2 reps: TTS process −26/−28 %, e2s p50 Δ −314 [−492, −19] / −287 [−549, −48] ms, pipeline RTF flat (±0.002), 22/22 hyps. D86's Mac RTF regression does not appear on Pi; adopted for Pi 5 (report §TTS) | Active |
 | D98 | Pi 5 CT2 int8 envit5 (`configs/pi5/mt_int8.yaml`), 2026-12-05 full-200 vs a2_m2: BLEU 17.51→17.41, chrF −0.01, COMET 0.7545→0.7547, all D87 margins hold; MT flush −64.7 %, e2s p50 6.53→4.53 s (Δ −2.00 s [−2.27, −1.73]), RTF 0.60→0.41, RSS −0.8 GB. Reverses D90's int8 reject (n=22 Mac) for Pi 5; adopted (report §MT) | Active |
-| D99 | Pi 5 combined CPU config (`configs/pi5/combined.yaml` = D96 + D97 + D98), 2026-12-06 full-200 ×2 sustained: e2s p50 11.81 → 4.07 / 4.13 s (Δ −7.74 s [−8.89, −7.53]), p95 21.2 → 7.2 s, RTF 1.04 → 0.41, RSS 4.5 → 3.6 GB, BLEU 17.41 / COMET 0.7547 / WERn unchanged, throttle 0x0. Still 200/200 > 2 s; remaining 4.1 s = ASR 2.5 + MT 1.1 + TTS 0.5 → Hailo encoder next. Recommended as Pi 5 config, pending owner OK (report §Combined) | Proposed |
-| D100 | Owner approved Version A (`configs/full_vi_en_gipformer.yaml`: `Gipformer1.5-68M-rnnt` + `EnViT5 CT2 int8` + `Piper`) as default `vi->en` on 2026-12-08 (`scripts/bench_device.py` updated). Full-200 Mac M1: BLEU 20.13, COMET 0.7843, WERn 0.0938, e2s p50 1021 ms, pipeline_rtf 0.111, 0/200 empty; Pi 5 confirmation pending (`docs/PROPOSAL_GIPFORMER_OFFLINE_STREAMING.md`) | Active |
+| D99 | Pi 5 combined CPU config (`configs/pi5/combined.yaml` = D96 + D97 + D98), 2026-12-06 full-200 ×2 sustained: e2s p50 11.81 → 4.07 / 4.13 s (Δ −7.74 s [−8.89, −7.53]), p95 21.2 → 7.2 s, RTF 1.04 → 0.41, RSS 4.5 → 3.6 GB, BLEU 17.41 / COMET 0.7547 / WERn unchanged, throttle 0x0. Still 200/200 > 2 s; remaining 4.1 s = ASR 2.5 + MT 1.1 + TTS 0.5 → Hailo encoder next. Recommended as Pi 5 config, pending owner OK (report §Combined) | Superseded by D100/D103 (Gipformer + CT2 int8 on Pi 5) |
+| D100 | Owner approved Version A (`configs/full_vi_en_gipformer.yaml`: `Gipformer1.5-68M-rnnt` + `EnViT5 CT2 int8` + `Piper`) as default `vi->en` on 2026-12-08 (`scripts/bench_device.py` updated). Full-200 Mac M1: BLEU 20.13, COMET 0.7843, WERn 0.0938, e2s p50 1021 ms, pipeline_rtf 0.111, 0/200 empty; Pi 5 confirmed in D103 (`docs/PROPOSAL_GIPFORMER_OFFLINE_STREAMING.md`) | Active |
 | D101 | Full-200 `en->vi` E2E (`fleurs_en_vi_200`, Mac M1, 2026-12-08): `configs/full_en_vi_faster_whisper.yaml` (`base.en` CT2 int8 + EnViT5 CT2 int8 + Piper vi) achieves WERn 0.1174, BLEU 30.23, COMET 0.8120, Term-Acc 0.8406, e2s p50 1132 ms, RTF 0.1395, 0/200 empty; `configs/full_en_vi_gipformer.yaml` (`zipformer-gigaspeech` int8) achieves WERn 0.1834, BLEU 30.48, COMET 0.7922, e2s p50 578 ms, RTF 0.0736, 0/200 empty (`docs/investigations/2026-12-08-en-vi-bidirectional/report.md`) | Active |
 | D102 | Real-time 1.0x pacing harness (`real_time=True` in `async_pipeline.py`, `--real-time` in `bench_device.py`, `signed_end_to_speech_ms` in `timing.py`), paired `screen22` Mac M1 2026-12-08: Version B (`zipformer_streaming`) achieves `signed_e2s` p50 `-3907.4 ms` (20/22 before `speech_end`) vs Version A (`gipformer_offline`) `+681.1 ms` — paired median `-4283.8 ms` (95% CI `[-6833.7, -3277.3]`), passing Proposal §8 Step 2 (`>= 300 ms` gate). Both modes kept (`docs/investigations/2026-12-08-realtime-harness/report.md`) | Active |
+| D103 | Pi 5 16 GB CPU full-200 hardware benchmarks (`governor=ondemand`, `throttled=0x0`, `HF_HUB_OFFLINE=1`, 2026-12-12): `vi->en` paced Version A 200/200 BLEU 19.64 / WERn 9.38% / `signed_e2s` p50 +2.31 s (fast-feed RTF 0.258) vs Version B 200/200 BLEU 18.00 / WERn 12.04% / `signed_e2s` p50 -3.38 s (154/200 before end, paired -5.52 s, fast-feed RTF 0.966); `en->vi` fast-feed Zipformer INT8 BLEU 29.96 / WERn 18.45% / RTF 0.287 vs Faster-Whisper base.en BLEU 29.99 / WERn 11.99% / RTF 0.526. Hailo-10H DFC 5.4.0: full encoders fail parser; Gipformer frontend HEF runs 20.47 ms p50 on Pi but fails numerical parity (cosine 0.5858, L2 7.79) -> CPU confirmed as Pi 5 runtime (`docs/investigations/2026-12-12-pi5-hardware/report.md`, `hailo10h.md`) | Active |
+| D104 | Runtime `WhisperLID` (`src/onevoice/components/whisper_lid.py`, `faster-whisper tiny` int8, 2.0 s window, 4t, binary `{vi,en}`), minimalist Gradio live demo with `src + noise` mixer & Auto-LID (`scripts/demo_app.py`), `Dockerfile`, EN/VI READMEs, and clean repo export (`OneVoiceDemo-clean`) | Active |
+| D105 | `en->vi` streaming (`fleurs_en_vi_200`, Mac M1, 2026-12-19): root cause of `streaming-zipformer-en` 126/200 empty fixed by opt-in causal AGC (`auto_gain=True` in `GipformerASR`: empty `126->0/200`, `WERn 0.7482->0.2119`, `RTF 0.089`). Full-200 E2E: `en_vi_zipformer_streaming_agc` (`200/200`, `BLEU 26.85`, `WERn 0.2399`, real-time N=12 `signed_e2s p50 -1311.5 ms`, `58.3%` before `speech_end`) vs `en_vi_faster_whisper_base_en_streaming` (`200/200`, `BLEU 26.17`, `WERn 0.1937`, `Term-Acc 0.8841`, real-time N=12 `signed_e2s +1295.5 ms`, `8.3%` before end -> rejected for streaming; use offline `D101` for accuracy) (`docs/investigations/2026-12-19-en-vi-streaming/report.md`) | Active |
 
 ## Assumed claims
 
@@ -215,6 +202,14 @@ track n=200) are in the archive file and their `docs/benchmarks/` reports.
 | D80 on Pi 5 full-200 (CPU, 2026-11-30) | 200/200 hyps = Mac D80; e2s p50 11807 / p95 21208 ms, 200/200 > 2000 ms; pipeline RTF p50 1.039; MT 8.5 s (65 %), ASR 2.9 s, TTS 0.84 s; Pi/Mac 5.2× e2s, MT 9.5–15×; MT int8 1888 vs fp32 7063 ms (BLEU −0.88 on 22) | `docs/investigations/2026-11-27-pi5-cpu-optimize/report.md` |
 | Silero vs Energy VAD n=50 | WER 0.29 vs 0.61, 0 vs 12 empty | `docs/benchmarks/2026-08-04-task11-silero.md` |
 | Piper vs MMS vi TTS n=50 | latency p50 241 vs 2904 ms | `docs/benchmarks/2026-08-04-tts-piper.md`, `...-tts-mms.md` |
+| Version A & B Mac M1 full-200 + noise + OOD (2026-12-07) | A `fleurs_200`: BLEU 20.13, COMET 0.7843, WERn 0.0938, UTMOS 4.34, RTF 0.111; B: BLEU 17.70, COMET 0.7471, WERn 0.1203, RTF 0.407. `fleurs50` ESC-50 (10/5/0 dB): A BLEU 23.19/22.94/19.63 (COMET 0.7737 @ 5 dB); `esc50_noise_40` VAD FTR 0.075; `zalo_100` WERn 0.1806 vs 0.2910; `vietmed_100` WERn 0.0520 vs 0.0757 | `docs/investigations/2026-12-07-step2-3-punct-streaming/report.md` |
+| LID Mac M1 600 utts (2026-12-08) | `faster-whisper tiny` int8: T=2.0s 93.5%, T=3.0s 97.0% (`zalo_100` 98%), p50 284 ms, 0 ms parallel `e2s` overhead | `docs/investigations/2026-12-07-step2-3-punct-streaming/exp_lid_bench.json` |
+| `en->vi` Mac M1 full-200 (2026-12-08) | `base.en` WERn 0.1174, BLEU 30.23, COMET 0.8120, RTF 0.1395; `zipformer-gigaspeech` WERn 0.1834, BLEU 30.48, COMET 0.7922, RTF 0.0736 | D101, `docs/investigations/2026-12-08-en-vi-bidirectional/report.md` |
+| Real-time 1.0x pacing Mac M1 `screen22` (2026-12-08) | B `signed_e2s` p50 −3907.4 ms (20/22 before end) vs A +681.1 ms; paired −4283.8 ms | D102, `docs/investigations/2026-12-08-realtime-harness/exp_realtime_screen22.json` |
+| Pi 5 16 GB CPU full-200 `vi->en` (2026-12-12) | Paced: A BLEU 19.64, WERn 9.38%, `signed_e2s` p50 +2.31 s; B BLEU 18.00, WERn 12.04%, `signed_e2s` p50 −3.38 s (154/200 before end, paired −5.52 s). Fast-feed RTF: A 0.258, B 0.966 | D103, `docs/investigations/2026-12-12-pi5-hardware/report.md` |
+| Pi 5 16 GB CPU full-200 `en->vi` (2026-12-12) | Fast-feed: `Zipformer INT8` BLEU 29.96, WERn 18.45%, e2s p50 2.15 s, RTF 0.287; `Faster-Whisper base.en` BLEU 29.99, WERn 11.99%, e2s p50 4.14 s, RTF 0.526 | D103, `docs/investigations/2026-12-12-pi5-hardware/report.md` |
+| Pi 5 Hailo-10H Gipformer frontend HEF (2026-12-12) | 20.47 ms p50 vs 77.45 ms ORT CPU, but failed numerical parity (cosine 0.5858, L2 7.79) | D103, `docs/investigations/2026-12-12-pi5-hardware/hailo10h.md` |
+| `en->vi` streaming Mac M1 full-200 & real-time N=12 (2026-12-19) | `en_vi_zipformer_streaming_agc`: ASR `0/200` empty, `BLEU 26.85`, `WERn 0.2399`, real-time `signed_e2s` p50 `−1311.5 ms` (`58.3%` before end); `en_vi_faster_whisper_base_en_streaming`: `BLEU 26.17`, `WERn 0.1937`, `Term-Acc 0.8841`, real-time `signed_e2s` `+1295.5 ms` (`8.3%` before end) | D105, `docs/investigations/2026-12-19-en-vi-streaming/report.md` |
 
 Rule kept from the ASR track: `wer_normalized` stays primary; raw WER measures
 text convention, not accuracy.
@@ -233,6 +228,10 @@ Hub facts (licence, size), not performance. Detailed 2026-08-01 tables
 | `google/madlad400-3b-mt` | MT vi->zh, vi->ko | Apache-2.0 | 3B |
 | `pnnbao-ump/VieNeu-TTS-v3-Turbo` | TTS vi | Apache-2.0 | ONNX |
 | Piper `rhasspy/piper-voices` (vi/en/zh/ko) | TTS | MIT | ONNX |
+| `g-group-ai-lab/gipformer1.5-68M-rnnt` | ASR vi->en default (D100) | Licence TBD | 258 MB ONNX |
+| `hynt/Zipformer-30M-RNNT-Streaming-6000h` | ASR vi->en streaming (D102) | Licence TBD | 50.8 MB fp16 ONNX |
+| `Systran/faster-whisper-base.en` & `tiny` | ASR en->vi (D101) & LID (D104) | MIT | CT2 int8 (~75 MB / ~39 MB) |
+| `zipformer-gigaspeech` int8 | ASR en->vi fast option (D101) | Apache-2.0 | ONNX int8 |
 
 Lessons kept: `opus-mt-en-ko` does not exist (`opus-mt-tc-big-en-ko`); no
 `opus-mt-vi-zh`; Opus-MT licences vary per repo; MeloTTS repos are all tagged
@@ -244,9 +243,9 @@ Lessons kept: `opus-mt-en-ko` does not exist (`opus-mt-tc-big-en-ko`); no
 |---|---|---|---|
 | Q1 | Do competition rules permit CC-BY-NC models? | — | **Resolved 2026-08-03 (D22)**: licences are not a gate |
 | Q2 | Vietnamese TTS quality under a usable licence | 6C | Answered in practice by D79 (VieNeu), quality unmeasured while 6C paused |
-| Q3 | Streaming MT revision policy (commit vs retract a spoken partial) | Phase 6 | Open |
+| Q3 | Streaming MT revision policy (commit vs retract a spoken partial) | Phase 6 | **Answered in practice by LA-2 (D102)**: commit-only stable prefixes, 0 flicker, 0 BLEU loss vs batch |
 | Q4 | MOS panel recruitment | 6C | Superseded for vi by D78 (one rater); no recruitment |
-| Q5 | Noise-robustness fixtures (target is noisy worksites; corpora are clean) | — | Open |
+| Q5 | Noise-robustness fixtures (target is noisy worksites; corpora are clean) | — | **Measured on Mac M1** (`fleurs50` + ESC-50 10/5/0 dB & `esc50_noise_40`, 2026-12-07); Version A holds COMET 0.7737 @ 5 dB; Pi 5 noise bench optional |
 | Q6 | RTF/latency blind to work inside `push()` | — | Partially closed by D45; stage stamps added 2026-08-19 (`7642321`), observational only |
 | Q7 | ASR gating ignored VAD `t_audio` | — | **Closed by D42** |
 | Q8 | Selection hierarchy short-circuited on any unresolved comparison | — | **Resolved by D66** |
