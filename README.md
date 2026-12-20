@@ -57,8 +57,6 @@ Measured on **Raspberry Pi 5 16 GB** (`governor=ondemand`, `throttled=0x0`, CPU-
 | **Zipformer INT8** (`full_en_vi_gipformer.yaml`) | 200 / 200 | 18.45% | 29.96 | **2.15 s** | **0.287** |
 | **Faster-Whisper `base.en`** (`full_en_vi_faster_whisper.yaml`) | 200 / 200 | **11.99%** | **29.99** | 4.14 s | 0.526 |
 
-> **Hailo-10H NPU Note:** Full ASR encoders failed DFC 5.4.0 ONNX parsing, and an isolated Gipformer frontend HEF ran at `20.47 ms` p50 on Pi 5 Hailo-10H (vs `77.45 ms` ORT CPU) but failed numerical parity against FP32 (`cosine 0.5858`, `L2 7.79`). Pure CPU is the verified runtime on Raspberry Pi 5.
-
 ### 2.2 Apple M1 Reference Benchmarks (`vi ↔ en`, Noise, OOD & LID)
 
 #### Clean `vi → en` & `en → vi` (`full200`)

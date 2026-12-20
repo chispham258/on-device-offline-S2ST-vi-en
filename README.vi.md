@@ -57,8 +57,6 @@ Toàn bộ benchmark chạy **100% offline** (`HF_HUB_OFFLINE=1`) trên tập **
 | **Zipformer INT8** (`full_en_vi_gipformer.yaml`) | 200 / 200 | 18.45% | 29.96 | **2.15 s** | **0.287** |
 | **Faster-Whisper `base.en`** (`full_en_vi_faster_whisper.yaml`) | 200 / 200 | **11.99%** | **29.99** | 4.14 s | 0.526 |
 
-> **Ghi chú NPU Hailo-10H:** Các encoder ASR đầy đủ bị lỗi parser DFC 5.4.0; một HEF tách riêng phần frontend của Gipformer chạy được `20.47 ms` p50 trên Hailo-10H của Pi 5 (so với `77.45 ms` ORT CPU) nhưng không đạt tương đương số học với FP32 (`cosine 0.5858`, `L2 7.79`). Vì vậy **CPU** là runtime chuẩn đã kiểm chứng trên Raspberry Pi 5.
-
 ### 2.2 Kết quả tham chiếu trên Apple M1 (`vi ↔ en`, Nhiễu, OOD & LID)
 
 #### Tập sạch `vi → en` & `en → vi` (`full200`)
