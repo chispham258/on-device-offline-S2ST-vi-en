@@ -1,9 +1,11 @@
-# Pi 5 deployment kit (D94)
+# Raspberry Pi 5 Deployment Kit
 
-Runs the D80 vi->en pipeline (`configs/full_vi_en_hybrid_async.yaml`) on a
-Raspberry Pi 5 on CPU, with the same models and package versions as the Mac
-reference run `runs/bakeoff_vi_en/asr_wav2vec2_lm_full200_pipeline/`. The AI
-HAT+ 2 is not used yet (D92); the run only records whether `hailortcli` sees it.
+Runs the OneVoice offline `vi ↔ en` pipelines on Raspberry Pi 5 (16 GB) CPU:
+- **Default `vi → en` Offline:** `configs/full_vi_en_gipformer.yaml` (`Gipformer1.5-68M` + `EnViT5 CT2 int8` + `Piper`)
+- **Streaming `vi → en`:** `configs/full_vi_en_zipformer_streaming.yaml` (`Zipformer-30M` + `EnViT5 LA-2` + `Piper`, pass `--real-time`)
+- **`en → vi`:** `configs/full_en_vi_faster_whisper.yaml` / `configs/full_en_vi_gipformer.yaml`
+
+Pure CPU is the verified Pi 5 runtime (`--skip-verify` when running `Gipformer`/`Zipformer` configs outside the legacy model lock).
 
 ## Before the run
 
