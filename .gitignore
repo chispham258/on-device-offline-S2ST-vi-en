@@ -34,3 +34,6 @@ docs/**/__pycache__/
 /*.log
 
 node_modules/
+CLAUDE.md
+knowledge.md
+/docs/
