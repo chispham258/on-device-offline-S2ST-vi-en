@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1120" height="380" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Title & Legend -->
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0F172A">Noise Robustness — Paired FLEURS-50 + ESC-50 Environmental Noise (vi → en)</text>
+  <text x="32" y="60" font-size="12.5" fill="#64748B">Clean → 10 dB → 5 dB → 0 dB SNR  •  Noise-only VAD false-trigger rate (esc50_noise_40): 3/40 (0.075, ~0.9/min)</text>
+
+  <circle cx="805" cy="33" r="5" fill="#0F766E"/>
+  <text x="816" y="38" font-size="12.5" font-weight="600" fill="#0F766E">Offline (Gipformer1.5)</text>
+  <circle cx="965" cy="33" r="5" fill="#2563EB"/>
+  <text x="976" y="38" font-size="12.5" font-weight="600" fill="#1D4ED8">Streaming (Zipformer)</text>
+
+  <!-- Left Panel: BLEU -->
+  <rect x="32" y="80" width="510" height="270" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="52" y="108" font-size="14" font-weight="700" fill="#0F172A">BLEU ↑ across SNR levels</text>
+
+  <!-- Y grid: BLEU 14..26 -> y=290..130 (13.33 px per BLEU) -->
+  <line x1="85" y1="290" x2="510" y2="290" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="76" y="294" text-anchor="end" font-size="10.5" fill="#64748B">14</text>
+  <line x1="85" y1="237" x2="510" y2="237" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="76" y="241" text-anchor="end" font-size="10.5" fill="#64748B">18</text>
+  <line x1="85" y1="183" x2="510" y2="183" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="76" y="187" text-anchor="end" font-size="10.5" fill="#64748B">22</text>
+  <line x1="85" y1="130" x2="510" y2="130" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="76" y="134" text-anchor="end" font-size="10.5" fill="#64748B">26</text>
+
+  <!-- X labels: x=120, 235, 350, 465 -->
+  <text x="120" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Clean</text>
+  <text x="235" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">10 dB</text>
+  <text x="350" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">5 dB</text>
+  <text x="465" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">0 dB</text>
+
+  <!-- Offline BLEU: 23.72 (160), 23.19 (167), 22.94 (171), 19.63 (215) -->
+  <polyline points="120,160 235,167 350,171 465,215" fill="none" stroke="#0F766E" stroke-width="2.8"/>
+  <circle cx="120" cy="160" r="5" fill="#0F766E"/>
+  <text x="120" y="149" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">23.72</text>
+  <circle cx="235" cy="167" r="5" fill="#0F766E"/>
+  <text x="235" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">23.19</text>
+  <circle cx="350" cy="171" r="5" fill="#0F766E"/>
+  <text x="350" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">22.94</text>
+  <circle cx="465" cy="215" r="5" fill="#0F766E"/>
+  <text x="465" y="204" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">19.63</text>
+
+  <!-- Streaming BLEU: 19.09 (222), 18.16 (235), 16.40 (258), 15.76 (267) -->
+  <polyline points="120,222 235,235 350,258 465,267" fill="none" stroke="#2563EB" stroke-width="2.8"/>
+  <circle cx="120" cy="222" r="5" fill="#2563EB"/>
+  <text x="120" y="241" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">19.09</text>
+  <circle cx="235" cy="235" r="5" fill="#2563EB"/>
+  <text x="235" y="254" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">18.16</text>
+  <circle cx="350" cy="258" r="5" fill="#2563EB"/>
+  <text x="350" y="277" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">16.40</text>
+  <circle cx="465" cy="267" r="5" fill="#2563EB"/>
+  <text x="465" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">15.76</text>
+
+  <text x="52" y="336" font-size="11.5" font-weight="600" fill="#1E293B">Offline drops only −0.78 BLEU at 5 dB; 0/50 empty even at 0 dB</text>
+
+  <!-- Right Panel: COMET -->
+  <rect x="578" y="80" width="510" height="270" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="598" y="108" font-size="14" font-weight="700" fill="#0F172A">COMET (wmt22-comet-da) ↑ across SNR levels</text>
+
+  <!-- Y grid: COMET 0.65..0.81 -> y=290..130 (1000 px per 1.0 COMET) -->
+  <line x1="638" y1="290" x2="1056" y2="290" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="630" y="294" text-anchor="end" font-size="10.5" fill="#64748B">0.65</text>
+  <line x1="638" y1="240" x2="1056" y2="240" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="630" y="244" text-anchor="end" font-size="10.5" fill="#64748B">0.70</text>
+  <line x1="638" y1="190" x2="1056" y2="190" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="630" y="194" text-anchor="end" font-size="10.5" fill="#64748B">0.75</text>
+  <line x1="638" y1="140" x2="1056" y2="140" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="630" y="144" text-anchor="end" font-size="10.5" fill="#64748B">0.80</text>
+
+  <!-- X labels: x=675, 790, 905, 1020 -->
+  <text x="675" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Clean</text>
+  <text x="790" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">10 dB</text>
+  <text x="905" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">5 dB</text>
+  <text x="1020" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">0 dB</text>
+
+  <!-- Offline COMET: 0.7871 (153), 0.7856 (154), 0.7737 (166), 0.7330 (207) -->
+  <polyline points="675,153 790,154 905,166 1020,207" fill="none" stroke="#0F766E" stroke-width="2.8"/>
+  <circle cx="675" cy="153" r="5" fill="#0F766E"/>
+  <text x="675" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">0.787</text>
+  <circle cx="790" cy="154" r="5" fill="#0F766E"/>
+  <text x="790" y="143" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">0.786</text>
+  <circle cx="905" cy="166" r="5" fill="#0F766E"/>
+  <text x="905" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">0.774</text>
+  <circle cx="1020" cy="207" r="5" fill="#0F766E"/>
+  <text x="1020" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">0.733</text>
+
+  <!-- Streaming COMET: 0.7365 (204), 0.7356 (204), 0.7111 (229), 0.6808 (259) -->
+  <polyline points="675,204 790,204 905,229 1020,259" fill="none" stroke="#2563EB" stroke-width="2.8"/>
+  <circle cx="675" cy="204" r="5" fill="#2563EB"/>
+  <text x="675" y="223" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">0.737</text>
+  <circle cx="790" cy="204" r="5" fill="#2563EB"/>
+  <text x="790" y="223" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">0.736</text>
+  <circle cx="905" cy="229" r="5" fill="#2563EB"/>
+  <text x="905" y="248" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">0.711</text>
+  <circle cx="1020" cy="259" r="5" fill="#2563EB"/>
+  <text x="1020" y="278" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">0.681</text>
+
+  <text x="598" y="336" font-size="11.5" font-weight="600" fill="#1E293B">Offline holds COMET &gt; 0.77 at 5 dB SNR</text>
+</svg>

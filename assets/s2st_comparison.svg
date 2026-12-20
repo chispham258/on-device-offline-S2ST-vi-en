@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1120" height="380" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0F172A">Offline S2ST Systems — Quality vs Disk Footprint &amp; Edge CPU Feasibility (vi → en)</text>
+  <text x="32" y="60" font-size="12.5" fill="#64748B">Measured cascades on FLEURS-200 (left) vs GPU-class monolithic E2E models (right)</text>
+
+  <!-- Left Plot: Disk GB vs BLEU -->
+  <rect x="32" y="80" width="690" height="270" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="52" y="106" font-size="13.5" font-weight="700" fill="#0F172A">BLEU ↑ vs Total Disk Footprint (GB) ↓</text>
+
+  <!-- Highlighted Sweet Spot -->
+  <rect x="88" y="124" width="142" height="106" rx="8" fill="#CCFBF1" fill-opacity="0.55" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="159" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">Edge CPU Sweet Spot</text>
+
+  <!-- Axes: X 0..4.5 GB (x=90..680, ~131 px/GB); Y BLEU 0..24 (y=305..130, ~7.3 px/BLEU) -->
+  <line x1="90" y1="305" x2="680" y2="305" stroke="#CBD5E1" stroke-width="1.2"/>
+  <line x1="90" y1="130" x2="90" y2="305" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <text x="80" y="308" text-anchor="end" font-size="10.5" fill="#64748B">0</text>
+  <text x="80" y="232" text-anchor="end" font-size="10.5" fill="#64748B">10</text>
+  <text x="80" y="159" text-anchor="end" font-size="10.5" fill="#64748B">20</text>
+
+  <text x="90" y="324" text-anchor="middle" font-size="10.5" fill="#64748B">0 GB</text>
+  <text x="221" y="324" text-anchor="middle" font-size="10.5" fill="#64748B">1 GB</text>
+  <text x="352" y="324" text-anchor="middle" font-size="10.5" fill="#64748B">2 GB</text>
+  <text x="483" y="324" text-anchor="middle" font-size="10.5" fill="#64748B">3 GB</text>
+  <text x="614" y="324" text-anchor="middle" font-size="10.5" fill="#64748B">4 GB</text>
+
+  <!-- Points -->
+  <!-- OneVoice Streaming: 0.375 GB (x=139), BLEU 17.70 (y=176) -->
+  <circle cx="139" cy="176" r="7" fill="#2563EB"/>
+  <text x="150" y="191" font-size="11.5" font-weight="700" fill="#1D4ED8">OneVoice Streaming</text>
+  <text x="150" y="205" font-size="10.5" fill="#475569">0.38 GB • BLEU 17.7</text>
+
+  <!-- OneVoice Offline: 0.58 GB (x=166), BLEU 20.13 (y=158) -->
+  <circle cx="166" cy="158" r="8" fill="#0F766E"/>
+  <text x="180" y="154" font-size="12" font-weight="700" fill="#0F766E">OneVoice Offline</text>
+  <text x="180" y="168" font-size="10.5" fill="#334155">0.58 GB • BLEU 20.1 • RTF 0.111</text>
+
+  <!-- whisper-base + M2M100: 1.9 GB (x=339), BLEU 3.57 (y=279) -->
+  <circle cx="339" cy="279" r="6" fill="#94A3B8"/>
+  <text x="350" y="276" font-size="11" font-weight="600" fill="#475569">whisper-base + M2M100</text>
+  <text x="350" y="290" font-size="10" fill="#64748B">1.9 GB • BLEU 3.6</text>
+
+  <!-- whisper-large-v3-turbo: 2.5 GB (x=418), BLEU 17.14 (y=180) -->
+  <circle cx="418" cy="180" r="6" fill="#DC2626"/>
+  <text x="428" y="176" font-size="11" font-weight="600" fill="#B91C1C">whisper-large-v3-turbo</text>
+  <text x="428" y="190" font-size="10" fill="#64748B">2.5 GB • BLEU 17.1 • RTF 0.88</text>
+
+  <!-- PhoWhisper-large: 4.0 GB (x=614), BLEU 20.26 (y=157) -->
+  <circle cx="614" cy="157" r="6" fill="#DC2626"/>
+  <text x="604" y="144" text-anchor="end" font-size="11" font-weight="600" fill="#B91C1C">PhoWhisper-large</text>
+  <text x="604" y="158" text-anchor="end" font-size="10" fill="#64748B">4.0 GB • BLEU 20.3 • RTF 1.08</text>
+
+  <!-- Right Panel: Monolithic GPU-class Models -->
+  <rect x="742" y="80" width="346" height="270" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2"/>
+  <text x="762" y="108" font-size="13.5" font-weight="700" fill="#991B1B">Monolithic E2E Models (Not Pi 5 CPU)</text>
+  <text x="762" y="126" font-size="11" fill="#7F1D1D">Exceed edge RAM/latency budgets</text>
+
+  <rect x="762" y="146" width="306" height="52" rx="8" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+  <text x="776" y="168" font-size="12.5" font-weight="700" fill="#0F172A">SeamlessM4T Medium</text>
+  <text x="776" y="186" font-size="11" fill="#64748B">1.2B params • ~6.4 GB disk • &gt;4 GB RAM</text>
+
+  <rect x="762" y="210" width="306" height="52" rx="8" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+  <text x="776" y="232" font-size="12.5" font-weight="700" fill="#0F172A">SeamlessM4T v2 Large</text>
+  <text x="776" y="250" font-size="11" fill="#64748B">2.3B params • ~10.7 GB disk • 5–10+ GB RAM</text>
+
+  <rect x="762" y="274" width="306" height="52" rx="8" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+  <text x="776" y="296" font-size="12.5" font-weight="700" fill="#0F172A">Qwen2.5-Omni / MiniCPM-o</text>
+  <text x="776" y="314" font-size="11" fill="#64748B">5B–11B total params • GPU/NPU required</text>
+</svg>

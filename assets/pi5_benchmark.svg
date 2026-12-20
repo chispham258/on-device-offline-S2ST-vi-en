@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1120" height="380" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0F172A">Raspberry Pi 5 (16 GB CPU) — Real-Time Latency &amp; CPU Efficiency (FLEURS full200)</text>
+  <text x="32" y="60" font-size="12.5" fill="#64748B">100% Offline  •  governor=ondemand, throttled=0x0  •  1.0x real-time paced (left) &amp; fast-feed RTF (right)</text>
+
+  <!-- Left Panel: Signed e2s p50 -->
+  <rect x="32" y="80" width="510" height="270" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="52" y="108" font-size="14" font-weight="700" fill="#0F172A">vi → en Signed First-Audio Latency (p50)</text>
+  <text x="52" y="126" font-size="11.5" fill="#64748B">Relative to detected speech_end (0 s); negative = speaks before speaker finishes</text>
+
+  <!-- Zero line at x=305 (scale: 1s = 40px, range -4.5s to +4.0s) -->
+  <line x1="305" y1="145" x2="305" y2="295" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="305" y="312" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">0 s (speech_end)</text>
+  <text x="145" y="312" text-anchor="middle" font-size="10.5" fill="#64748B">−4 s</text>
+  <text x="225" y="312" text-anchor="middle" font-size="10.5" fill="#64748B">−2 s</text>
+  <text x="385" y="312" text-anchor="middle" font-size="10.5" fill="#64748B">+2 s</text>
+  <text x="465" y="312" text-anchor="middle" font-size="10.5" fill="#64748B">+4 s</text>
+
+  <!-- Streaming bar: -3.38 s -> width = 3.38 * 40 = 135.2px, x = 305 - 135.2 = 169.8 -->
+  <text x="52" y="182" font-size="12.5" font-weight="600" fill="#1D4ED8">Streaming</text>
+  <text x="52" y="198" font-size="11" fill="#64748B">Zipformer-30M + LA-2</text>
+  <rect x="170" y="168" width="135" height="34" rx="6" fill="#2563EB"/>
+  <text x="162" y="190" text-anchor="end" font-size="13" font-weight="700" fill="#1D4ED8">−3.38 s</text>
+
+  <!-- Offline bar: +2.31 s -> width = 2.31 * 40 = 92.4px, x = 305 -->
+  <text x="52" y="250" font-size="12.5" font-weight="600" fill="#0F766E">Offline (Default)</text>
+  <text x="52" y="266" font-size="11" fill="#64748B">Gipformer1.5-68M</text>
+  <rect x="305" y="236" width="92" height="34" rx="6" fill="#0F766E"/>
+  <text x="405" y="258" font-size="13" font-weight="700" fill="#0F766E">+2.31 s</text>
+
+  <text x="52" y="336" font-size="11.5" font-weight="600" fill="#1E293B">Streaming speaks 5.52 s earlier (paired median); 154/200 (77%) before speech_end</text>
+
+  <!-- Right Panel: Pipeline RTF -->
+  <rect x="578" y="80" width="510" height="270" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="598" y="108" font-size="14" font-weight="700" fill="#0F172A">CPU Pipeline RTF (p50, lower is faster)</text>
+  <text x="598" y="126" font-size="11.5" fill="#64748B">RTF &lt; 1.0 = faster than real-time on Raspberry Pi 5 CPU</text>
+
+  <!-- Scale: x0=770, 1.0 RTF = 260px (x=1030) -->
+  <line x1="770" y1="145" x2="770" y2="295" stroke="#CBD5E1" stroke-width="1.2"/>
+  <line x1="1030" y1="145" x2="1030" y2="295" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="1030" y="312" text-anchor="middle" font-size="11" font-weight="600" fill="#DC2626">1.0 (real-time)</text>
+  <text x="770" y="312" text-anchor="middle" font-size="10.5" fill="#64748B">0.0</text>
+  <text x="900" y="312" text-anchor="middle" font-size="10.5" fill="#64748B">0.5</text>
+
+  <!-- Bar 1: vi->en Offline 0.258 -> 67px -->
+  <text x="598" y="166" font-size="12" font-weight="600" fill="#0F172A">vi→en Offline (Gipformer)</text>
+  <rect x="770" y="150" width="67" height="24" rx="5" fill="#0F766E"/>
+  <text x="845" y="167" font-size="12" font-weight="700" fill="#0F766E">0.258</text>
+
+  <!-- Bar 2: en->vi Zipformer 0.287 -> 75px -->
+  <text x="598" y="204" font-size="12" font-weight="600" fill="#0F172A">en→vi Offline (Zipformer)</text>
+  <rect x="770" y="188" width="75" height="24" rx="5" fill="#0F766E"/>
+  <text x="853" y="205" font-size="12" font-weight="700" fill="#0F766E">0.287</text>
+
+  <!-- Bar 3: en->vi base.en 0.526 -> 137px -->
+  <text x="598" y="242" font-size="12" font-weight="600" fill="#0F172A">en→vi Offline (base.en)</text>
+  <rect x="770" y="226" width="137" height="24" rx="5" fill="#0D9488"/>
+  <text x="915" y="243" font-size="12" font-weight="700" fill="#0F766E">0.526</text>
+
+  <!-- Bar 4: vi->en Streaming 0.966 -> 251px -->
+  <text x="598" y="280" font-size="12" font-weight="600" fill="#0F172A">vi→en Streaming (LA-2)</text>
+  <rect x="770" y="264" width="251" height="24" rx="5" fill="#2563EB"/>
+  <text x="1028" y="281" text-anchor="end" font-size="12" font-weight="700" fill="#FFFFFF">0.966</text>
+
+  <text x="598" y="336" font-size="11.5" font-weight="600" fill="#1E293B">Offline uses 3.7x less CPU than Streaming (0.258 vs 0.966)</text>
+</svg>
