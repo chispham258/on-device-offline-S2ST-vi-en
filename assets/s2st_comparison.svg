@@ -51,7 +51,7 @@
 
   <!-- Right Panel: Monolithic E2E -->
   <rect x="720" y="54" width="376" height="252" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="908" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Monolithic E2E</text>
+  <text x="908" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">Monolithic E2E (require &gt; 4 GB RAM)</text>
 
   <rect x="740" y="106" width="336" height="48" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
   <text x="756" y="128" font-size="12" font-weight="700" fill="#0F172A">SeamlessM4T Medium</text>
